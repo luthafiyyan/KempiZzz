@@ -10,26 +10,11 @@ export const Logo: React.FC<LogoProps> = ({ size = 'md' }) => {
 
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
-      <div
-        className={`${containerSize} rounded-md bg-[#0052ff] dark:bg-[#3b82f6] text-white flex items-center justify-center font-mono font-bold shadow-xs shrink-0`}
-        aria-hidden="true"
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          {/* Caliper compression arrows mark */}
-          <path d="M4 12h16" />
-          <path d="M9 7l-5 5 5 5" />
-          <path d="M15 7l5 5-5 5" />
-        </svg>
-      </div>
+      <img
+        src="/favicon.png"
+        alt="KempiZzz Icon"
+        className={`${containerSize} object-contain rounded-md shadow-2xs shrink-0`}
+      />
       <div className="flex flex-col leading-none">
         <span className="text-base font-bold tracking-tight text-neutral-900 dark:text-neutral-50 flex items-center gap-1.5">
           Kempi<span className="text-[#0052ff] dark:text-[#3b82f6]">Zzz</span>
