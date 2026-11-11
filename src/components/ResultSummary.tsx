@@ -36,23 +36,22 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
   return (
     <div className="swiss-card p-4 sm:p-5 space-y-4">
       {/* Telemetry Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-neutral-200 dark:border-neutral-800">
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-            TELEMETRI STATUS
-          </span>
-          <span className="text-neutral-300 dark:text-neutral-700">/</span>
-          <span className="text-xs font-mono font-medium text-neutral-800 dark:text-neutral-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#e4e4e1] dark:border-[#282a2e]">
+        <div className="flex items-center gap-2.5">
+          <h2 className="text-sm font-semibold tracking-tight text-[#111214] dark:text-[#f4f4f6]">
+            Ringkasan Hasil
+          </h2>
+          <span className="text-[#8a8d94] dark:text-[#63656c] font-mono">/</span>
+          <span className="text-xs font-mono text-[#585a5e] dark:text-[#96989e]">
             {summary.completedFiles} dari {summary.totalFiles} selesai
           </span>
         </div>
 
         {hasFinishedItems && summary.totalSavedPercentage > 0 && (
-          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/60 w-fit">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 w-fit">
             <IconCheck size={13} strokeWidth={2.5} />
             <span>
-              <span className="hidden sm:inline">PENGHEMATAN: </span>
-              {summary.totalSavedPercentage}% (-{formatBytes(summary.totalSavedBytes)})
+              Penghematan: {summary.totalSavedPercentage}% (-{formatBytes(summary.totalSavedBytes)})
             </span>
           </div>
         )}
@@ -62,14 +61,14 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
       <div className="space-y-2">
         <div className="flex items-baseline justify-between text-xs font-mono tabular-nums">
           <div>
-            <span className="text-neutral-500 dark:text-neutral-400">Ukuran Awal: </span>
-            <span className="font-semibold text-neutral-900 dark:text-neutral-100">
+            <span className="text-[#585a5e] dark:text-[#96989e]">Ukuran Awal: </span>
+            <span className="font-semibold text-[#111214] dark:text-[#f4f4f6]">
               {formatBytes(summary.totalOriginalSize)}
             </span>
           </div>
 
           <div>
-            <span className="text-neutral-500 dark:text-neutral-400">Ukuran Akhir: </span>
+            <span className="text-[#585a5e] dark:text-[#96989e]">Ukuran Akhir: </span>
             <span className="font-semibold text-[#0052ff] dark:text-[#3b82f6]">
               {hasFinishedItems ? formatBytes(summary.totalResultSize) : formatBytes(summary.totalOriginalSize)}
             </span>
@@ -77,7 +76,7 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
         </div>
 
         {/* Visual Proportional Bar */}
-        <div className="relative w-full h-3 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden flex">
+        <div className="relative w-full h-3 rounded-full bg-[#f2f2f0] dark:bg-[#202124] overflow-hidden flex border border-[#e4e4e1] dark:border-[#282a2e]">
           {hasFinishedItems ? (
             <>
               {/* Compressed file footprint */}
@@ -95,22 +94,22 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
             </>
           ) : (
             <div
-              className={`h-full bg-neutral-300 dark:bg-neutral-700 transition-all ${
-                isProcessing ? 'w-full animate-pulse bg-blue-400' : 'w-full'
+              className={`h-full bg-[#e4e4e1] dark:bg-[#282a2e] transition-all ${
+                isProcessing ? 'w-full animate-pulse bg-[#0052ff]/40' : 'w-full'
               }`}
             />
           )}
         </div>
 
-        <div className="flex items-center justify-between text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
+        <div className="flex items-center justify-between text-[11px] font-mono text-[#585a5e] dark:text-[#96989e]">
           <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-xs bg-[#0052ff] dark:bg-[#3b82f6]" />
             <span>Hasil ({resultRatio}%)</span>
           </div>
           {hasFinishedItems && (
-            <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
+            <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium">
               <span className="w-2 h-2 rounded-xs bg-emerald-500" />
-              <span>Ruang yang Dihemat ({100 - resultRatio}%)</span>
+              <span>Ruang Dihemat ({100 - resultRatio}%)</span>
             </div>
           )}
         </div>
@@ -118,12 +117,12 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
 
       {/* Processing or Zipping Active Progress */}
       {isProcessing && (
-        <div className="pt-2 border-t border-neutral-100 dark:border-neutral-800/80 space-y-1.5">
+        <div className="pt-2 border-t border-[#e4e4e1] dark:border-[#282a2e] space-y-1.5">
           <div className="flex items-center justify-between text-xs font-mono">
-            <span className="text-neutral-600 dark:text-neutral-400">Memproses kompresi gambar...</span>
-            <span className="font-semibold text-neutral-900 dark:text-neutral-100">{overallProgress}%</span>
+            <span className="text-[#585a5e] dark:text-[#96989e]">Memproses kompresi gambar...</span>
+            <span className="font-semibold text-[#111214] dark:text-[#f4f4f6]">{overallProgress}%</span>
           </div>
-          <div className="w-full h-1.5 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-[#f2f2f0] dark:bg-[#202124] overflow-hidden">
             <div
               className="h-full bg-[#0052ff] dark:bg-[#3b82f6] transition-all duration-150"
               style={{ width: `${overallProgress}%` }}
@@ -133,12 +132,12 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
       )}
 
       {isZipping && (
-        <div className="pt-2 border-t border-neutral-100 dark:border-neutral-800/80 space-y-1.5">
+        <div className="pt-2 border-t border-[#e4e4e1] dark:border-[#282a2e] space-y-1.5">
           <div className="flex items-center justify-between text-xs font-mono">
-            <span className="text-neutral-600 dark:text-neutral-400">Mengemas file ZIP...</span>
-            <span className="font-semibold text-neutral-900 dark:text-neutral-100">{zipProgress}%</span>
+            <span className="text-[#585a5e] dark:text-[#96989e]">Mengemas arsip ZIP...</span>
+            <span className="font-semibold text-[#111214] dark:text-[#f4f4f6]">{zipProgress}%</span>
           </div>
-          <div className="w-full h-1.5 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-[#f2f2f0] dark:bg-[#202124] overflow-hidden">
             <div
               className="h-full bg-emerald-500 transition-all duration-150"
               style={{ width: `${zipProgress}%` }}
@@ -148,15 +147,15 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
       )}
 
       {/* Action Row */}
-      <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center gap-2.5">
+      <div className="pt-2 border-t border-[#e4e4e1] dark:border-[#282a2e] flex flex-wrap items-center gap-2.5">
         {isProcessing ? (
           <button
             type="button"
             onClick={onCancelCompress}
-            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md border border-red-300 dark:border-red-800 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400 text-xs font-semibold hover:bg-red-100 transition-colors cursor-pointer"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400 text-xs font-semibold hover:bg-red-100 transition-colors"
           >
-            <IconX size={15} />
-            <span>Batalkan Proses</span>
+            <IconX size={16} strokeWidth={2.5} />
+            <span>Batalkan Proses Kompresi</span>
           </button>
         ) : hasFinishedItems ? (
           <>
@@ -164,17 +163,17 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
               type="button"
               disabled={isZipping}
               onClick={onDownloadZip}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-[#0052ff] dark:bg-[#3b82f6] text-white text-xs font-bold hover:opacity-95 transition-opacity shadow-xs cursor-pointer disabled:opacity-50"
+              className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#0052ff] dark:bg-[#3b82f6] text-white text-xs font-bold hover:opacity-95 transition-opacity shadow-xs disabled:opacity-50"
             >
               <IconDownload size={16} />
-              <span>{isZipping ? 'Menyiapkan ZIP...' : `Unduh Semua (.ZIP)`}</span>
+              <span>{isZipping ? 'Menyiapkan ZIP...' : `Unduh Semua Hasil (.ZIP)`}</span>
             </button>
 
             {canStart && (
               <button
                 type="button"
                 onClick={onStartCompress}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-md border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-xs font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors cursor-pointer"
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#e4e4e1] dark:border-[#282a2e] bg-white dark:bg-[#18191c] text-[#111214] dark:text-[#f4f4f6] text-xs font-semibold hover:bg-[#f2f2f0] dark:hover:bg-[#202124] transition-colors"
                 title="Kompres ulang antrean"
               >
                 <IconRotateCcw size={14} />
@@ -187,10 +186,10 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
             type="button"
             disabled={!canStart}
             onClick={onStartCompress}
-            className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md text-xs font-bold transition-all ${
+            className={`w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-xs font-bold transition-all ${
               canStart
-                ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-90 cursor-pointer shadow-xs'
-                : 'bg-neutral-200 dark:bg-neutral-800 text-neutral-400 dark:text-neutral-600 cursor-not-allowed'
+                ? 'bg-[#111214] text-white dark:bg-white dark:text-[#111214] hover:opacity-90 shadow-xs'
+                : 'bg-[#f2f2f0] dark:bg-[#202124] text-[#8a8d94] dark:text-[#63656c] cursor-not-allowed border border-[#e4e4e1] dark:border-[#282a2e]'
             }`}
           >
             <IconPlay size={15} />

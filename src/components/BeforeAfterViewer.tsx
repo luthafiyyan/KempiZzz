@@ -70,19 +70,24 @@ export const BeforeAfterViewer: React.FC<BeforeAfterViewerProps> = ({ item, onCl
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-xs animate-fade-in">
-      <div className="relative w-full max-w-4xl bg-white dark:bg-[#18191c] rounded-lg shadow-2xl overflow-hidden border border-neutral-300 dark:border-neutral-800 flex flex-col max-h-[92vh]">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="before-after-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm"
+    >
+      <div className="relative w-full max-w-4xl bg-white dark:bg-[#18191c] rounded-xl shadow-2xl overflow-hidden border border-[#e4e4e1] dark:border-[#282a2e] flex flex-col max-h-[92dvh]">
         {/* Top Header */}
-        <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-4">
+        <div className="px-4 py-3 sm:py-3.5 border-b border-[#e4e4e1] dark:border-[#282a2e] flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <h3 className="text-xs sm:text-sm font-bold text-neutral-900 dark:text-neutral-100 truncate">
+            <h3 id="before-after-title" className="text-sm sm:text-base font-semibold text-[#111214] dark:text-[#f4f4f6] truncate">
               {item.name}
             </h3>
-            <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 font-mono mt-0.5">
+            <div className="flex items-center gap-2 text-xs text-[#585a5e] dark:text-[#96989e] font-mono mt-0.5">
               <span>Sebelum: {formatBytes(item.originalSize)}</span>
               {item.resultSize && (
                 <>
-                  <span className="text-neutral-300 dark:text-neutral-700">/</span>
+                  <span className="text-[#8a8d94] dark:text-[#63656c]">/</span>
                   <span className="font-semibold text-[#0052ff] dark:text-[#3b82f6]">
                     Sesudah: {formatBytes(item.resultSize)}
                   </span>
@@ -101,9 +106,10 @@ export const BeforeAfterViewer: React.FC<BeforeAfterViewerProps> = ({ item, onCl
               <button
                 type="button"
                 onClick={handleDownloadThis}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-medium rounded bg-[#0052ff] dark:bg-[#3b82f6] text-white hover:opacity-90 transition-opacity cursor-pointer shadow-xs"
+                aria-label={`Unduh hasil kompresi ${item.outputFileName || item.name}`}
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-semibold rounded-md bg-[#0052ff] dark:bg-[#3b82f6] text-white hover:opacity-90 transition-opacity shadow-xs"
               >
-                <IconDownload size={13} />
+                <IconDownload size={14} />
                 <span className="hidden sm:inline">Unduh Hasil</span>
               </button>
             )}
@@ -111,19 +117,19 @@ export const BeforeAfterViewer: React.FC<BeforeAfterViewerProps> = ({ item, onCl
             <button
               type="button"
               onClick={onClose}
-              aria-label="Tutup pratinjau"
-              className="p-1.5 rounded text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+              aria-label="Tutup pratinjau perbandingan"
+              className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-md text-[#585a5e] hover:text-[#111214] dark:text-[#96989e] dark:hover:text-[#f4f4f6] hover:bg-[#f2f2f0] dark:hover:bg-[#202124] transition-colors"
             >
-              <IconX size={18} />
+              <IconX size={18} strokeWidth={2} />
             </button>
           </div>
         </div>
 
         {/* Viewer Area */}
-        <div className="relative flex-1 bg-neutral-950 flex items-center justify-center overflow-hidden p-4 select-none min-h-[320px]">
+        <div className="relative flex-1 bg-[#101113] flex items-center justify-center overflow-hidden p-3 sm:p-5 select-none min-h-[300px]">
           <div
             ref={containerRef}
-            className="relative max-w-full max-h-[60vh] aspect-auto overflow-hidden rounded border border-neutral-800 shadow-inner cursor-ew-resize"
+            className="relative max-w-full max-h-[60dvh] aspect-auto overflow-hidden rounded-lg border border-[#282a2e] shadow-inner cursor-ew-resize"
             onMouseDown={handleMouseDown}
             onTouchStart={handleTouchStart}
           >
@@ -131,7 +137,7 @@ export const BeforeAfterViewer: React.FC<BeforeAfterViewerProps> = ({ item, onCl
             <img
               src={compressedSrc}
               alt="Hasil kompresi"
-              className="block max-w-full max-h-[60vh] object-contain pointer-events-none"
+              className="block max-w-full max-h-[60dvh] object-contain pointer-events-none"
               draggable={false}
             />
 
@@ -151,25 +157,30 @@ export const BeforeAfterViewer: React.FC<BeforeAfterViewerProps> = ({ item, onCl
               />
             </div>
 
-            {/* Split divider bar */}
+            {/* Split divider bar with touch-accessible 44px handle */}
             <div
               className="absolute top-0 bottom-0 w-0.5 bg-white shadow-lg pointer-events-none z-10"
               style={{ left: `${sliderPosition}%` }}
             >
-              <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-neutral-900 text-white border border-neutral-600 shadow-md flex items-center justify-center text-[10px] font-mono font-bold">
-                ↔
+              <div
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-11 h-11 flex items-center justify-center pointer-events-auto cursor-ew-resize"
+                title="Tarik ke kiri atau kanan untuk membandingkan"
+              >
+                <div className="w-7 h-7 rounded-full bg-[#111214] text-white border-2 border-white shadow-lg flex items-center justify-center text-[10px] font-mono font-bold">
+                  ↔
+                </div>
               </div>
             </div>
 
             {/* Floating side badges */}
-            <div className="absolute top-2.5 left-2.5 z-20 pointer-events-none">
-              <span className="px-2 py-0.5 text-[10px] font-mono font-medium bg-black/75 text-white rounded border border-white/10">
+            <div className="absolute top-3 left-3 z-20 pointer-events-none">
+              <span className="px-2 py-1 text-[11px] font-mono font-medium bg-black/80 text-white rounded-md border border-white/10 shadow-xs">
                 Sebelum ({formatBytes(item.originalSize)})
               </span>
             </div>
 
-            <div className="absolute top-2.5 right-2.5 z-20 pointer-events-none">
-              <span className="px-2 py-0.5 text-[10px] font-mono font-medium bg-blue-950/80 text-blue-200 rounded border border-blue-500/20">
+            <div className="absolute top-3 right-3 z-20 pointer-events-none">
+              <span className="px-2 py-1 text-[11px] font-mono font-medium bg-[#0052ff]/80 text-white rounded-md border border-white/10 shadow-xs">
                 {isCompared ? `Sesudah (${formatBytes(item.resultSize || item.originalSize)})` : 'Belum Dikompres'}
               </span>
             </div>
@@ -177,14 +188,14 @@ export const BeforeAfterViewer: React.FC<BeforeAfterViewerProps> = ({ item, onCl
         </div>
 
         {/* Bottom instructions */}
-        <div className="px-4 py-2.5 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/90 flex flex-wrap items-center justify-between text-xs font-mono text-neutral-500 dark:text-neutral-400">
-          <span>Geser garis pemisah untuk membandingkan piksel gambar</span>
+        <div className="px-4 py-3 border-t border-[#e4e4e1] dark:border-[#282a2e] bg-[#f9f9f8] dark:bg-[#101113] flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#585a5e] dark:text-[#96989e]">
+          <span>Geser pembatas vertikal untuk membandingkan kualitas piksel</span>
           <button
             type="button"
             onClick={() => setSliderPosition(50)}
-            className="px-2 py-0.5 rounded bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 hover:border-neutral-400 text-[11px] transition-colors cursor-pointer"
+            className="min-h-[32px] px-3 py-1 rounded-md bg-white dark:bg-[#18191c] border border-[#e4e4e1] dark:border-[#282a2e] hover:border-[#111214] dark:hover:border-white text-xs transition-colors"
           >
-            Reset Tengah (50%)
+            Reset Posisi (50%)
           </button>
         </div>
       </div>

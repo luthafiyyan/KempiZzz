@@ -423,7 +423,7 @@ export default function App() {
   const canStart = items.length > 0 && !isProcessing;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fbfbfa] dark:bg-[#101113] text-neutral-900 dark:text-neutral-100 transition-colors selection:bg-[#0052ff] selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#f9f9f8] dark:bg-[#101113] text-[#111214] dark:text-[#f4f4f6] transition-colors selection:bg-[#0052ff] selection:text-white">
       <Header
         darkMode={darkMode}
         onToggleDarkMode={handleToggleDarkMode}
@@ -431,64 +431,35 @@ export default function App() {
       />
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        {/* Workspace Title & Telemetry Header */}
-        <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-neutral-200 dark:border-neutral-800">
+        {/* Workspace Title & Instrument Status */}
+        <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#e4e4e1] dark:border-[#282a2e]">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111214] dark:text-[#f4f4f6]">
               Kompresi Gambar Lokal &amp; Presisi
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 max-w-xl">
+            <p className="mt-1 text-xs sm:text-sm text-[#585a5e] dark:text-[#96989e] max-w-xl">
               Pangkas ukuran file gambar langsung di peramban tanpa kirim data ke server luar.
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs font-mono text-neutral-600 dark:text-neutral-400 self-start sm:self-end">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#e4e4e1] dark:border-[#282a2e] bg-white dark:bg-[#18191c] text-xs font-mono text-[#585a5e] dark:text-[#96989e] self-start sm:self-end">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>PRIVAT &amp; OFFLINE-READY</span>
+            <span>100% Client-side · Data Privat</span>
           </div>
         </section>
 
-        {/* Workflow Steps Indicator (Responsive) */}
-        <nav aria-label="Alur kompresi" className="flex items-center gap-1.5 sm:gap-4 text-xs font-mono overflow-x-auto pb-0.5 scrollbar-none">
-          {[
-            { num: '01', label: 'PILIH GAMBAR', short: 'PILIH', active: items.length === 0, done: items.length > 0 },
-            { num: '02', label: 'PARAMETER', short: 'ATUR', active: items.length > 0 && !hasFinishedItems, done: hasFinishedItems },
-            { num: '03', label: 'EKSPOR FILE', short: 'EKSPOR', active: hasFinishedItems, done: false },
-          ].map((step, index) => (
-            <React.Fragment key={step.num}>
-              {index > 0 && <span aria-hidden="true" className="h-px w-3 sm:w-10 bg-neutral-200 dark:border-neutral-800 shrink-0" />}
-              <div
-                className={`flex items-center gap-1 sm:gap-1.5 font-semibold shrink-0 ${
-                  step.active
-                    ? 'text-[#0052ff] dark:text-[#3b82f6]'
-                    : step.done
-                    ? 'text-neutral-900 dark:text-neutral-200'
-                    : 'text-neutral-400 dark:text-neutral-600'
-                }`}
-              >
-                <span className="text-[10px] sm:text-[11px] px-1 py-0.2 rounded border border-current">
-                  {step.done ? '✓' : step.num}
-                </span>
-                <span className="hidden xs:inline">{step.label}</span>
-                <span className="xs:hidden">{step.short}</span>
-              </div>
-            </React.Fragment>
-          ))}
-        </nav>
+        {/* Workspace Two-Column Instrument Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
+          {/* Main Column: Dropzone and Active Queue */}
+          <section className="space-y-4">
+            <Dropzone
+              onFilesSelected={handleFilesSelected}
+              isLoadingFiles={isLoadingFiles}
+              fileCount={items.length}
+            />
 
-        {/* Dropzone Input */}
-        <Dropzone
-          onFilesSelected={handleFilesSelected}
-          isLoadingFiles={isLoadingFiles}
-          fileCount={items.length}
-        />
-
-        {/* Active Queue & Configuration Grid */}
-        {items.length > 0 && (
-          <div className="space-y-6 animate-fade-in">
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
-              {/* Queue List */}
-              <section className="swiss-card p-4 sm:p-5">
+            {items.length > 0 && (
+              <div className="swiss-card p-4 sm:p-5">
                 <FileList
                   items={items}
                   onRemoveItem={handleRemoveItem}
@@ -496,20 +467,24 @@ export default function App() {
                   onPreviewItem={(item) => setPreviewItem(item)}
                   isProcessingBatch={isProcessing}
                 />
-              </section>
+              </div>
+            )}
+          </section>
 
-              {/* Sidebar Configuration Panel */}
-              <aside className="lg:sticky lg:top-20 space-y-4">
-                <SettingsPanel
-                  settings={settings}
-                  onChange={setSettings}
-                  hasPngFiles={hasPngFiles}
-                  disabled={isProcessing}
-                />
-              </aside>
-            </div>
+          {/* Supporting Sidebar: Always Accessible Compression Settings */}
+          <aside className="lg:sticky lg:top-20 space-y-4">
+            <SettingsPanel
+              settings={settings}
+              onChange={setSettings}
+              hasPngFiles={hasPngFiles}
+              disabled={isProcessing}
+            />
+          </aside>
+        </div>
 
-            {/* Results & Batch Download Telemetry Bar */}
+        {/* Results & Batch Telemetry Bar (Shown when items are queued) */}
+        {items.length > 0 && (
+          <section className="pt-2">
             <ResultSummary
               summary={summary}
               isProcessing={isProcessing}
@@ -522,7 +497,7 @@ export default function App() {
               canStart={canStart}
               hasFinishedItems={hasFinishedItems}
             />
-          </div>
+          </section>
         )}
       </main>
 
@@ -541,10 +516,10 @@ export default function App() {
       <Toast toasts={toasts} onDismiss={dismissToast} />
 
       {/* Minimalist Swiss Utility Micro-Footer */}
-      <footer className="mt-auto py-3 sm:py-3.5 px-4 sm:px-6 border-t border-neutral-200/60 dark:border-neutral-800/60">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono text-neutral-400 dark:text-neutral-500">
-          <div className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/80" />
+      <footer className="mt-auto py-3.5 px-4 sm:px-6 border-t border-[#e4e4e1] dark:border-[#282a2e]">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-[#585a5e] dark:text-[#96989e]">
+          <div className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             <span>Pemrosesan lokal client-side · Tanpa upload server</span>
           </div>
 
@@ -554,7 +529,7 @@ export default function App() {
               href="https://www.threads.com/@luthafiyyan_"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-neutral-600 dark:text-neutral-300 hover:text-[#0052ff] dark:hover:text-[#3b82f6] transition-colors underline decoration-neutral-300/60 dark:decoration-neutral-700/60"
+              className="text-[#111214] dark:text-[#f4f4f6] hover:text-[#0052ff] dark:hover:text-[#3b82f6] transition-colors underline decoration-[#e4e4e1] dark:decoration-[#282a2e]"
             >
               Luthafiyyan
             </a>

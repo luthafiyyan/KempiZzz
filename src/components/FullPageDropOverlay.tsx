@@ -11,19 +11,19 @@ export const FullPageDropOverlay: React.FC<FullPageDropOverlayProps> = ({ isVisi
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center p-4 sm:p-8 transition-opacity duration-150 animate-fade-in"
+      className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center p-4 sm:p-8 transition-opacity duration-150"
     >
-      <div className="absolute inset-0 bg-neutral-950/70 backdrop-blur-xs" />
+      <div className="absolute inset-0 bg-[#101113]/80 backdrop-blur-sm" />
 
-      <div className="relative w-full h-full max-w-4xl max-h-[75vh] border-2 border-dashed border-[#0052ff] dark:border-[#3b82f6] rounded-lg flex flex-col items-center justify-center p-6 text-center bg-blue-950/30">
-        <div className="w-16 h-16 rounded-md bg-[#0052ff] dark:bg-[#3b82f6] text-white flex items-center justify-center shadow-md mb-4">
-          <IconUpload size={32} strokeWidth={2} />
+      <div className="relative w-full h-full max-w-3xl max-h-[70vh] border-2 border-dashed border-[#0052ff] dark:border-[#3b82f6] rounded-xl flex flex-col items-center justify-center p-6 text-center bg-white/5 dark:bg-black/30">
+        <div className="w-16 h-16 rounded-xl bg-[#0052ff] dark:bg-[#3b82f6] text-white flex items-center justify-center shadow-lg mb-4">
+          <IconUpload size={30} strokeWidth={2} />
         </div>
-        <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight mb-1">
+        <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight mb-1.5">
           Lepas file gambar di mana saja
         </h2>
-        <p className="text-xs font-mono text-blue-200">
-          JPG · PNG · WEBP · HEIC/HEIF
+        <p className="text-xs sm:text-sm font-mono text-[#f4f4f6]/80">
+          JPG · PNG · WEBP · HEIC / HEIF
         </p>
       </div>
     </div>

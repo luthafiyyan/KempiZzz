@@ -37,7 +37,7 @@ export const Dropzone: React.FC<DropzoneProps> = ({
           if (file) {
             const namedFile = new File(
               [file],
-              file.name.includes('.') ? file.name : `screenshot_${Date.now()}.png`,
+              file.name.includes('.') ? file.name : `tangkapan_layar_${Date.now()}.png`,
               { type: file.type }
             );
             pastedFiles.push(namedFile);
@@ -59,14 +59,14 @@ export const Dropzone: React.FC<DropzoneProps> = ({
 
   return (
     <div
-      className={`relative group cursor-pointer border transition-all text-center rounded-lg ${
+      className={`relative group border transition-all text-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052ff] dark:focus-visible:ring-[#3b82f6] ${
         isDragOver
-          ? 'border-[#0052ff] dark:border-[#3b82f6] bg-blue-50/30 dark:bg-blue-950/20 ring-2 ring-[#0052ff]/20'
-          : 'border-dashed border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#18191c] hover:border-neutral-400 dark:hover:border-neutral-600'
+          ? 'border-[#0052ff] dark:border-[#3b82f6] bg-[#edf2ff] dark:bg-[#142038] ring-2 ring-[#0052ff]/30'
+          : 'border-dashed border-[#e4e4e1] dark:border-[#282a2e] bg-white dark:bg-[#18191c] hover:border-[#585a5e] dark:hover:border-[#96989e]'
       } ${
         fileCount > 0
-          ? 'px-4 py-3.5 sm:py-4'
-          : 'px-5 py-8 sm:px-8 sm:py-10'
+          ? 'p-3.5 sm:p-4'
+          : 'p-6 sm:p-10'
       }`}
       onClick={() => fileInputRef.current?.click()}
       onDragOver={(e) => {
@@ -102,23 +102,23 @@ export const Dropzone: React.FC<DropzoneProps> = ({
 
       {fileCount > 0 ? (
         /* Compact Add-More State when files already queued */
-        <div className="flex items-center justify-between gap-3 text-left pointer-events-none">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded border border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 flex items-center justify-center shrink-0">
-              <IconUpload size={14} />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left pointer-events-none">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded border border-[#e4e4e1] dark:border-[#282a2e] bg-[#f2f2f0] dark:bg-[#202124] text-[#111214] dark:text-[#f4f4f6] flex items-center justify-center shrink-0">
+              <IconUpload size={16} />
             </div>
             <div className="min-w-0">
-              <span className="text-xs sm:text-sm font-semibold text-neutral-900 dark:text-neutral-100 block truncate">
+              <span className="text-sm font-semibold text-[#111214] dark:text-[#f4f4f6] block truncate">
                 Tambah gambar lagi
               </span>
-              <span className="text-[11px] text-neutral-500 dark:text-neutral-400 block">
-                Tarik file ke sini atau klik untuk telusuri
+              <span className="text-xs text-[#585a5e] dark:text-[#96989e] block">
+                Tarik file ke sini, tempel dari clipboard, atau klik untuk memilih
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="text-xs font-mono font-medium text-neutral-600 dark:text-neutral-400 px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800">
+          <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+            <span className="text-xs font-mono font-medium text-[#585a5e] dark:text-[#96989e] px-2.5 py-1 rounded bg-[#f2f2f0] dark:bg-[#202124] border border-[#e4e4e1] dark:border-[#282a2e]">
               <span className="hidden sm:inline">{fileCount} file dalam antrean</span>
               <span className="sm:hidden">{fileCount} file</span>
             </span>
@@ -126,28 +126,39 @@ export const Dropzone: React.FC<DropzoneProps> = ({
         </div>
       ) : (
         /* Clean Technical Empty State */
-        <div className="max-w-md mx-auto pointer-events-none flex flex-col items-center">
-          <div className="w-10 h-10 rounded-md border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300 flex items-center justify-center mb-3">
-            <IconUpload size={20} strokeWidth={1.5} />
+        <div className="max-w-lg mx-auto pointer-events-none flex flex-col items-center">
+          <div className="w-12 h-12 rounded-lg border border-[#e4e4e1] dark:border-[#282a2e] bg-[#f2f2f0] dark:bg-[#202124] text-[#111214] dark:text-[#f4f4f6] flex items-center justify-center mb-3.5 transition-transform duration-150 group-hover:scale-105">
+            <IconUpload size={22} strokeWidth={1.5} />
           </div>
 
-          <h3 className="text-sm sm:text-base font-semibold text-neutral-900 dark:text-neutral-100 mb-1">
+          <h3 className="text-base sm:text-lg font-semibold text-[#111214] dark:text-[#f4f4f6] mb-1.5">
             {isLoadingFiles ? 'Membaca data gambar...' : 'Tarik dan lepas gambar ke sini'}
           </h3>
 
-          <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-4">
-            Atau klik untuk telusuri file. Bisa juga tempel dari clipboard (<kbd className="px-1.5 py-0.5 font-mono text-[10px] rounded bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300">Ctrl+V</kbd>).
+          <p className="text-xs sm:text-sm text-[#585a5e] dark:text-[#96989e] mb-4 text-center max-w-sm">
+            Klik untuk menelusuri file atau tempel langsung gambar tangkapan layar dengan{' '}
+            <kbd className="px-1.5 py-0.5 font-mono text-[11px] rounded bg-[#f2f2f0] dark:bg-[#202124] border border-[#e4e4e1] dark:border-[#282a2e] text-[#111214] dark:text-[#f4f4f6]">
+              Ctrl+V
+            </kbd>
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
-            <span className="px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 font-medium">JPG</span>
-            <span className="px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 font-medium">PNG</span>
-            <span className="px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 font-medium">WEBP</span>
-            <span className="px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 font-medium">HEIC</span>
-            <span className="text-neutral-300 dark:text-neutral-700 px-1">·</span>
-            <span>Maks. {MAX_FILES_LIMIT} file</span>
-            <span className="text-neutral-300 dark:text-neutral-700 px-1">·</span>
-            <span>500 MB</span>
+          <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs font-mono text-[#585a5e] dark:text-[#96989e]">
+            <span className="px-2 py-0.5 rounded bg-[#f2f2f0] dark:bg-[#202124] border border-[#e4e4e1] dark:border-[#282a2e] font-medium">
+              JPG
+            </span>
+            <span className="px-2 py-0.5 rounded bg-[#f2f2f0] dark:bg-[#202124] border border-[#e4e4e1] dark:border-[#282a2e] font-medium">
+              PNG
+            </span>
+            <span className="px-2 py-0.5 rounded bg-[#f2f2f0] dark:bg-[#202124] border border-[#e4e4e1] dark:border-[#282a2e] font-medium">
+              WEBP
+            </span>
+            <span className="px-2 py-0.5 rounded bg-[#f2f2f0] dark:bg-[#202124] border border-[#e4e4e1] dark:border-[#282a2e] font-medium">
+              HEIC
+            </span>
+            <span className="text-[#8a8d94] dark:text-[#63656c] px-0.5">·</span>
+            <span>Maksimal {MAX_FILES_LIMIT} file</span>
+            <span className="text-[#8a8d94] dark:text-[#63656c] px-0.5">·</span>
+            <span>Hingga 500 MB</span>
           </div>
         </div>
       )}

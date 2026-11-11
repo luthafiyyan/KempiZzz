@@ -14,7 +14,10 @@ interface ToastProps {
 
 export const Toast: React.FC<ToastProps> = ({ toasts, onDismiss }) => {
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+    <div
+      aria-live="polite"
+      className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-full pointer-events-none"
+    >
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />
       ))}
@@ -29,27 +32,27 @@ const ToastItem: React.FC<{ toast: ToastMessage; onDismiss: (id: string) => void
   useEffect(() => {
     const timer = setTimeout(() => {
       onDismiss(toast.id);
-    }, 4000);
+    }, 4500);
     return () => clearTimeout(timer);
   }, [toast.id, onDismiss]);
 
   const borderStyles = {
-    info: 'border-neutral-300 dark:border-neutral-700',
-    success: 'border-emerald-500/40 dark:border-emerald-500/30',
-    warning: 'border-amber-500/40 dark:border-amber-500/30',
-    error: 'border-red-500/40 dark:border-red-500/30',
+    info: 'border-[#e4e4e1] dark:border-[#282a2e]',
+    success: 'border-emerald-500/40 dark:border-emerald-500/40',
+    warning: 'border-amber-500/40 dark:border-amber-500/40',
+    error: 'border-red-500/40 dark:border-red-500/40',
   };
 
   const badgeStyles = {
-    info: 'bg-[#0052ff] text-white',
-    success: 'bg-emerald-600 text-white',
-    warning: 'bg-amber-600 text-white',
-    error: 'bg-red-600 text-white',
+    info: 'bg-[#0052ff] dark:bg-[#3b82f6] text-white',
+    success: 'bg-emerald-600 dark:bg-emerald-500 text-white',
+    warning: 'bg-amber-600 dark:bg-amber-500 text-white',
+    error: 'bg-red-600 dark:bg-red-500 text-white',
   };
 
   return (
     <div
-      className={`pointer-events-auto flex items-start justify-between gap-3 p-3 rounded-md border shadow-lg bg-white dark:bg-[#18191c] text-neutral-900 dark:text-neutral-100 transition-all ${borderStyles[toast.type]}`}
+      className={`pointer-events-auto flex items-start justify-between gap-3 p-3.5 rounded-lg border shadow-lg bg-white dark:bg-[#18191c] text-[#111214] dark:text-[#f4f4f6] transition-all ${borderStyles[toast.type]}`}
       role="alert"
     >
       <div className="flex items-start gap-2.5 min-w-0">
@@ -62,7 +65,7 @@ const ToastItem: React.FC<{ toast: ToastMessage; onDismiss: (id: string) => void
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}
-        className="p-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors cursor-pointer shrink-0"
+        className="min-h-[32px] min-w-[32px] flex items-center justify-center -mr-1 -mt-1 p-1 text-[#8a8d94] hover:text-[#111214] dark:text-[#63656c] dark:hover:text-[#f4f4f6] transition-colors"
         aria-label="Tutup notifikasi"
       >
         <IconX size={14} />

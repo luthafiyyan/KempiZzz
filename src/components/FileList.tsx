@@ -41,31 +41,31 @@ export const FileList: React.FC<FileListProps> = ({
   const totalBytes = items.reduce((acc, it) => acc + it.originalSize, 0);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3.5">
       {/* Header toolbar */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 pb-2 border-b border-neutral-200 dark:border-neutral-800">
-        <div className="flex items-center gap-2 text-xs font-mono">
-          <span className="font-bold text-neutral-900 dark:text-neutral-100 uppercase tracking-wider">
-            ANTREAN FILE
-          </span>
-          <span className="px-1.5 py-0.2 rounded bg-neutral-200 dark:bg-neutral-800 font-semibold text-neutral-700 dark:text-neutral-300">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-[#e4e4e1] dark:border-[#282a2e]">
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-semibold tracking-tight text-[#111214] dark:text-[#f4f4f6]">
+            Antrean Gambar
+          </h2>
+          <span className="px-2 py-0.5 rounded text-xs font-mono font-semibold bg-[#f2f2f0] dark:bg-[#202124] text-[#111214] dark:text-[#f4f4f6] border border-[#e4e4e1] dark:border-[#282a2e]">
             {items.length}
           </span>
-          <span className="text-neutral-300 dark:text-neutral-700">/</span>
-          <span className="text-neutral-500 dark:text-neutral-400">{formatBytes(totalBytes)}</span>
+          <span className="text-[#8a8d94] dark:text-[#63656c] font-mono">/</span>
+          <span className="text-xs font-mono text-[#585a5e] dark:text-[#96989e]">{formatBytes(totalBytes)}</span>
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
           {/* Quick filter tabs */}
           {items.length > 4 && (
-            <div className="flex items-center gap-1 p-0.5 bg-neutral-100 dark:bg-neutral-800 rounded text-xs font-mono">
+            <div className="flex items-center gap-1 p-1 bg-[#f2f2f0] dark:bg-[#202124] rounded-lg border border-[#e4e4e1] dark:border-[#282a2e] text-xs font-medium">
               <button
                 type="button"
                 onClick={() => setStatusFilter('all')}
-                className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
+                className={`min-h-[32px] px-2.5 py-1 rounded-md transition-colors ${
                   statusFilter === 'all'
-                    ? 'bg-white dark:bg-neutral-900 font-semibold text-neutral-900 dark:text-white shadow-2xs'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#18191c] font-semibold text-[#111214] dark:text-[#f4f4f6] shadow-xs'
+                    : 'text-[#585a5e] dark:text-[#96989e] hover:text-[#111214] dark:hover:text-[#f4f4f6]'
                 }`}
               >
                 Semua
@@ -73,10 +73,10 @@ export const FileList: React.FC<FileListProps> = ({
               <button
                 type="button"
                 onClick={() => setStatusFilter('completed')}
-                className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
+                className={`min-h-[32px] px-2.5 py-1 rounded-md transition-colors ${
                   statusFilter === 'completed'
-                    ? 'bg-white dark:bg-neutral-900 font-semibold text-neutral-900 dark:text-white shadow-2xs'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#18191c] font-semibold text-[#111214] dark:text-[#f4f4f6] shadow-xs'
+                    : 'text-[#585a5e] dark:text-[#96989e] hover:text-[#111214] dark:hover:text-[#f4f4f6]'
                 }`}
               >
                 Selesai
@@ -89,9 +89,9 @@ export const FileList: React.FC<FileListProps> = ({
             type="button"
             disabled={isProcessingBatch}
             onClick={onClearAll}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-mono font-medium text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40 rounded transition-colors ml-auto cursor-pointer"
+            className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-md transition-colors ml-auto border border-transparent hover:border-red-200 dark:hover:border-red-900/40"
           >
-            <IconRotateCcw size={12} />
+            <IconRotateCcw size={13} />
             <span>Kosongkan</span>
           </button>
         </div>
@@ -104,17 +104,18 @@ export const FileList: React.FC<FileListProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari file dalam antrean..."
-            className="w-full pl-8 pr-3 py-1.5 text-xs font-mono rounded border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white placeholder:text-neutral-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0052ff]"
+            placeholder="Cari nama file dalam antrean..."
+            aria-label="Cari nama file dalam antrean"
+            className="w-full min-h-[38px] pl-9 pr-3 py-1.5 text-xs font-mono rounded-md border border-[#e4e4e1] dark:border-[#282a2e] bg-white dark:bg-[#18191c] text-[#111214] dark:text-[#f4f4f6] placeholder:text-[#8a8d94] dark:placeholder:text-[#63656c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052ff]"
           />
-          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none">
-            <IconSearch size={13} />
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8a8d94] dark:text-[#63656c] pointer-events-none">
+            <IconSearch size={14} />
           </span>
         </div>
       )}
 
       {/* Item list with responsive scroll ceiling */}
-      <div className="space-y-2 max-h-[360px] sm:max-h-[560px] overflow-y-auto pr-0.5">
+      <div className="space-y-2.5 max-h-[400px] sm:max-h-[580px] overflow-y-auto pr-1">
         {filteredItems.map((item) => (
           <FileItem
             key={item.id}
@@ -126,8 +127,8 @@ export const FileList: React.FC<FileListProps> = ({
         ))}
 
         {filteredItems.length === 0 && searchQuery && (
-          <div className="text-center py-8 text-xs font-mono text-neutral-400">
-            Tidak ada file yang cocok dengan "{searchQuery}"
+          <div className="text-center py-10 text-xs font-mono text-[#585a5e] dark:text-[#96989e] bg-[#f9f9f8] dark:bg-[#101113]/50 rounded-lg border border-dashed border-[#e4e4e1] dark:border-[#282a2e]">
+            Tidak ada file yang cocok dengan &quot;{searchQuery}&quot;
           </div>
         )}
       </div>
