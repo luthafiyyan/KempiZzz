@@ -544,21 +544,21 @@ export default function App() {
       {/* Floating Toast Notification Stack */}
       <Toast toasts={toasts} onDismiss={dismissToast} />
 
-      {/* Minimalist Swiss Utility Footer */}
-      <footer className="mt-auto py-6 px-4 border-t border-neutral-200 dark:border-neutral-800">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-neutral-500 dark:text-neutral-400">
-          <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span>100% Client-side. Gambar tidak pernah meninggalkan browsermu.</span>
+      {/* Minimalist Swiss Utility Micro-Footer */}
+      <footer className="mt-auto py-3 sm:py-3.5 px-4 sm:px-6 border-t border-neutral-200/60 dark:border-neutral-800/60">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono text-neutral-400 dark:text-neutral-500">
+          <div className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/80" />
+            <span>Pemrosesan lokal client-side · Tanpa upload server</span>
           </div>
 
           <div>
-            <span>&copy; 2026 KempiZzz / Built by </span>
+            <span>&copy; 2026 KempiZzz · Dibuat oleh </span>
             <a
               href="https://www.threads.com/@luthafiyyan_"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-neutral-800 dark:text-neutral-200 font-semibold underline decoration-neutral-300 dark:decoration-neutral-700 hover:text-[#0052ff] dark:hover:text-[#3b82f6] transition-colors"
+              className="text-neutral-600 dark:text-neutral-300 hover:text-[#0052ff] dark:hover:text-[#3b82f6] transition-colors underline decoration-neutral-300/60 dark:decoration-neutral-700/60"
             >
               Luthafiyyan
             </a>
