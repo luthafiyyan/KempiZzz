@@ -50,7 +50,10 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
         {hasFinishedItems && summary.totalSavedPercentage > 0 && (
           <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/60 w-fit">
             <IconCheck size={13} strokeWidth={2.5} />
-            <span>PENGHEMATAN: {summary.totalSavedPercentage}% (-{formatBytes(summary.totalSavedBytes)})</span>
+            <span>
+              <span className="hidden sm:inline">PENGHEMATAN: </span>
+              {summary.totalSavedPercentage}% (-{formatBytes(summary.totalSavedBytes)})
+            </span>
           </div>
         )}
       </div>

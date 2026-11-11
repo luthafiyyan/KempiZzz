@@ -119,7 +119,8 @@ export const Dropzone: React.FC<DropzoneProps> = ({
 
           <div className="flex items-center gap-2 shrink-0">
             <span className="text-xs font-mono font-medium text-neutral-600 dark:text-neutral-400 px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800">
-              {fileCount} file dalam antrean
+              <span className="hidden sm:inline">{fileCount} file dalam antrean</span>
+              <span className="sm:hidden">{fileCount} file</span>
             </span>
           </div>
         </div>

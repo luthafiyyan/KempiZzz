@@ -453,17 +453,17 @@ export default function App() {
           </div>
         </section>
 
-        {/* Workflow Steps Indicator */}
-        <nav aria-label="Alur kompresi" className="flex items-center gap-2 sm:gap-4 text-xs font-mono">
+        {/* Workflow Steps Indicator (Responsive) */}
+        <nav aria-label="Alur kompresi" className="flex items-center gap-1.5 sm:gap-4 text-xs font-mono overflow-x-auto pb-0.5 scrollbar-none">
           {[
-            { num: '01', label: 'PILIH GAMBAR', active: items.length === 0, done: items.length > 0 },
-            { num: '02', label: 'PARAMETER', active: items.length > 0 && !hasFinishedItems, done: hasFinishedItems },
-            { num: '03', label: 'EKSPOR FILE', active: hasFinishedItems, done: false },
+            { num: '01', label: 'PILIH GAMBAR', short: 'PILIH', active: items.length === 0, done: items.length > 0 },
+            { num: '02', label: 'PARAMETER', short: 'ATUR', active: items.length > 0 && !hasFinishedItems, done: hasFinishedItems },
+            { num: '03', label: 'EKSPOR FILE', short: 'EKSPOR', active: hasFinishedItems, done: false },
           ].map((step, index) => (
             <React.Fragment key={step.num}>
-              {index > 0 && <span aria-hidden="true" className="h-px w-6 sm:w-10 bg-neutral-200 dark:bg-neutral-800" />}
+              {index > 0 && <span aria-hidden="true" className="h-px w-3 sm:w-10 bg-neutral-200 dark:border-neutral-800 shrink-0" />}
               <div
-                className={`flex items-center gap-1.5 font-semibold ${
+                className={`flex items-center gap-1 sm:gap-1.5 font-semibold shrink-0 ${
                   step.active
                     ? 'text-[#0052ff] dark:text-[#3b82f6]'
                     : step.done
@@ -471,10 +471,11 @@ export default function App() {
                     : 'text-neutral-400 dark:text-neutral-600'
                 }`}
               >
-                <span className="text-[11px] px-1 py-0.2 rounded border border-current">
+                <span className="text-[10px] sm:text-[11px] px-1 py-0.2 rounded border border-current">
                   {step.done ? '✓' : step.num}
                 </span>
-                <span>{step.label}</span>
+                <span className="hidden xs:inline">{step.label}</span>
+                <span className="xs:hidden">{step.short}</span>
               </div>
             </React.Fragment>
           ))}

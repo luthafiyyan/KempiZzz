@@ -5,24 +5,26 @@ interface LogoProps {
 }
 
 export const Logo: React.FC<LogoProps> = ({ size = 'md' }) => {
-  const containerSize =
-    size === 'sm' ? 'w-7 h-7 text-xs' : size === 'lg' ? 'w-10 h-10 text-base' : 'w-8 h-8 text-sm';
+  const heightClass =
+    size === 'sm' ? 'h-6' : size === 'lg' ? 'h-9' : 'h-7 sm:h-7.5';
 
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
+    <div className="inline-flex items-center gap-2 select-none">
+      {/* Light mode brand logo */}
       <img
-        src="/favicon.png"
-        alt="KempiZzz Icon"
-        className={`${containerSize} object-contain rounded-md shadow-2xs shrink-0`}
+        src="/logo.png"
+        alt="KempiZzz Logo"
+        className={`${heightClass} w-auto object-contain dark:hidden`}
       />
-      <div className="flex flex-col leading-none">
-        <span className="text-base font-bold tracking-tight text-neutral-900 dark:text-neutral-50 flex items-center gap-1.5">
-          Kempi<span className="text-[#0052ff] dark:text-[#3b82f6]">Zzz</span>
-          <span className="text-[10px] font-mono px-1 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 font-medium">
-            LOCAL
-          </span>
-        </span>
-      </div>
+      {/* Dark mode brand logo */}
+      <img
+        src="/logo-dark.png"
+        alt="KempiZzz Logo"
+        className={`${heightClass} w-auto object-contain hidden dark:block`}
+      />
+      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 font-medium hidden xs:inline-block">
+        LOCAL
+      </span>
     </div>
   );
 };

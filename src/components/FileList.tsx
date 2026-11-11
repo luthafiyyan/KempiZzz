@@ -113,8 +113,8 @@ export const FileList: React.FC<FileListProps> = ({
         </div>
       )}
 
-      {/* Item list */}
-      <div className="space-y-2 max-h-[560px] overflow-y-auto pr-0.5">
+      {/* Item list with responsive scroll ceiling */}
+      <div className="space-y-2 max-h-[360px] sm:max-h-[560px] overflow-y-auto pr-0.5">
         {filteredItems.map((item) => (
           <FileItem
             key={item.id}
