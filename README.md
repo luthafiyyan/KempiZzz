@@ -1,11 +1,10 @@
 <div align="center">
 
-  <img src="https://raw.githubusercontent.com/luthafiyyan/KempiZzz/main/public/kempizzz.svg" alt="KempiZzz Logo" width="96" height="96" />
+  <img src="./public/logo.png" alt="KempiZzz Logo" width="280" />
 
-  # KempiZzz Studio
-  ### *Foto kegedean? Kempisin sekaligus!*
+  <br />
 
-  **Kompresor gambar massal 100% berbasis browser. Cepat, aman, tanpa upload server, dan hemat kuota.**
+  **Kompresor gambar massal 100% di browser. Cepat, privat, tanpa upload server, dan hemat memori.**
 
   <p align="center">
     <a href="https://github.com/luthafiyyan/KempiZzz"><img src="https://img.shields.io/badge/Status-Active-success.svg?style=for-the-badge" alt="Status Active" /></a>
@@ -18,7 +17,9 @@
   </p>
 
   <p align="center">
+    <a href="#-tentang-kempizzz">Tentang</a> •
     <a href="#-fitur-utama">Fitur Utama</a> •
+    <a href="#-desain-swiss-minimalist--anti-slop">Desain &amp; Anti-Slop</a> •
     <a href="#-arsitektur--alur-kerja">Arsitektur</a> •
     <a href="#-cara-kerja-algoritma-kompresi">Algoritma</a> •
     <a href="#-memulai-quick-start">Panduan Instalasi</a> •
@@ -32,7 +33,7 @@
 
 ## 📖 Tentang KempiZzz
 
-**KempiZzz** adalah aplikasi web modern untuk mengompresi gambar dalam jumlah banyak (*batch image compression*) secara instan dan aman. Berbeda dengan layanan kompresi konvensional yang mengunggah foto Anda ke server cloud pihak ketiga, **KempiZzz memproses 100% data langsung di dalam browser pengguna (client-side)** menggunakan teknologi **HTML5 Canvas**, **Web Workers**, dan **OffscreenCanvas**.
+**KempiZzz** adalah utilitas web modern untuk mengompresi gambar dalam jumlah banyak (*batch image compression*) secara instan, presisi, dan aman. Berbeda dengan layanan kompresi konvensional yang mengunggah foto Anda ke server cloud pihak ketiga, **KempiZzz memproses 100% data langsung di dalam browser pengguna (client-side)** menggunakan teknologi **HTML5 Canvas**, **Web Workers**, dan **OffscreenCanvas**.
 
 Foto identitas penting, scan dokumen rahasia, portofolio desain, maupun dokumentasi berukuran raksasa dapat dikompresi tanpa rasa cemas akan kebocoran data privasi.
 
@@ -43,18 +44,18 @@ Foto identitas penting, scan dokumen rahasia, portofolio desain, maupun dokument
 ### 🔒 1. 100% Client-Side & Privasi Penuh (*Zero Server Upload*)
 - Tidak ada file yang pernah meninggalkan perangkat Anda.
 - Semua pemrosesan piksel, resolusi, dan kompresi berlangsung di memori RAM browser lokal.
-- Bekerja secara *offline-ready* setelah halaman berhasil dimuat.
+- Bekerja secara *offline-ready* setelah halaman selesai dimuat.
 
 ### ⚡ 2. Kompresi Massal Berkecepatan Tinggi (*Batch Processing*)
 - Mampu memproses antrean hingga **200 gambar** atau total kapasitas **500 MB** dalam satu sesi.
-- Didukung arsitektur **Web Worker Pool Paralel** (`navigator.hardwareConcurrency`, 2–4 workers) sehingga pemrosesan batch tidak membuat antarmuka (UI) lag atau *freeze*.
+- Didukung arsitektur **Web Worker Pool Paralel** (`navigator.hardwareConcurrency`, 2-4 worker thread) sehingga pemrosesan batch tidak membuat antarmuka (UI) lag atau *freeze*.
 
 ### 🎯 3. Dua Mode Kompresi Cerdas
 1. **Mode Target Ukuran (Smart Size Target)**:
    - Tentukan batas ukuran maksimal per file (contoh: `200 KB` untuk berkas administrasi/CPNS, `1 MB`, atau `500 KB`).
    - Algoritma pencarian biner (*Binary Search Quality*) akan secara otomatis menemukan rasio kualitas dan resolusi terbaik agar file berada tepat di bawah batas target tanpa merusak ketajaman visual.
 2. **Mode Kualitas Manual (Manual Quality)**:
-   - Kendali slider fleksibel mulai dari **10% (paling ringkas)** hingga **100% (kualitas maksimal)** sesuai preferensi.
+   - Kendali slider taktil fleksibel mulai dari **10% (paling ringkas)** hingga **100% (kualitas maksimal)** sesuai preferensi.
 
 ### 🍏 4. Dukungan Format Luas & Auto-Konversi Apple HEIC/HEIF
 - Mendukung format umum web: **JPG/JPEG**, **PNG**, dan **WebP**.
@@ -63,10 +64,11 @@ Foto identitas penting, scan dokumen rahasia, portofolio desain, maupun dokument
 
 ### 🔍 5. Slider Perbandingan Interaktif (*Before & After Split View*)
 - Periksa hasil kompresi sebelum mengunduh dengan visual modal slider berdampingan (*split-screen viewer*).
+- Mendukung kontrol mouse dan *touch gesture* untuk perangkat layar sentuh (smartphone/tablet).
 - Menampilkan resolusi asli vs akhir, selisih ukuran byte, dan persentase penghematan ukuran.
 
-### 📋 6. Fleksibilitas Pengunggahan Gambar
-- **Drag & Drop Layar Penuh**: Cukup seret gambar ke bagian mana saja pada jendela browser.
+### 📋 6. Fleksibilitas Pengunggahan Berkas
+- **Drag & Drop Layar Penuh**: Cukup seret gambar ke bagian mana saja pada jendela peramban.
 - **Dukungan Drop Folder Rekursif**: Tarik langsung seluruh folder; KempiZzz akan membaca semua gambar di dalamnya secara otomatis.
 - **Clipboard Paste (`Ctrl + V` / `Cmd + V`)**: Salin tangkapan layar (*screenshot*) dan langsung tempelkan ke aplikasi.
 - **File Picker Tradisional**: Tombol unggah dengan filter tipe file gambar.
@@ -76,14 +78,24 @@ Foto identitas penting, scan dokumen rahasia, portofolio desain, maupun dokument
 - Dilengkapi mekanisme **Auto-Deduplikasi Nama**: Mencegah tabrakan nama file identik di dalam file ZIP (`foto-1.jpg`, `foto-2.jpg`).
 
 ### ⚙️ 8. Pengaturan Lanjutan (*Advanced Customization*)
-- **Batasi Lebar Maksimal (*Max Width Resize*)**: Turunkan resolusi gambar raksasa (preset 1080p, 1440p, 2K, 4K) dengan rasio aspek yang tetap proporsional.
+- **Batasi Lebar Maksimal (*Max Width Resize*)**: Turunkan resolusi gambar raksasa (preset 1080p, 1280p, 1920p, 2560p) dengan rasio aspek yang tetap proporsional.
 - **Pola Nama File Dinamis**: Kustomisasi nama file unduhan menggunakan placeholder (misal: `{name}_kempiZzz` atau `kempis_{name}`).
 - **Privasi Metadata EXIF**: Opsi untuk membersihkan data sensitif (titik koordinat GPS lokasi, tanggal pengambilan, tipe kamera) atau mempertahankannya jika dibutuhkan.
-- **Auto-Rotasi EXIF Orientation**: Otomatis mendeteksi rotasi orientasi kamera smartphone (orientasi EXIF 1–8) agar foto potret tidak terbalik.
+- **Auto-Rotasi EXIF Orientation**: Otomatis mendeteksi rotasi orientasi kamera smartphone (orientasi EXIF 1-8) agar foto potret tidak terbalik.
 
-### 🌙 9. Antarmuka Modern & Mode Gelap (*Dark Mode*)
-- Desain antarmuka bersih berbasis **Tailwind CSS v4** dengan palet warna studio yang nyaman di mata.
-- Dukungan tema **Terang (Light)** dan **Gelap (Dark)** dengan penyimpanan status otomatis ke `localStorage`.
+---
+
+## 📐 Desain Swiss Minimalist & Anti-Slop
+
+KempiZzz dibangun mengikuti standar guardrail desain **[Anti-Slop](https://github.com/miqdadbadjuber/anti-slop)** untuk mencegah template generik dan klise bawaan AI:
+
+* **Palet Warna Monokromatik & Aksen Presisi**: Latar *Warm Paper* (`#fbfbfa`) dan *Deep Carbon* (`#101113`) dengan aksen **Swiss Precision Blue** (`#0052ff` / `#3b82f6`). Tanpa gradasi ungu/indigo generik.
+* **Visual Delta Telemetry**: Menggantikan kartu statis angka standar dengan **grafik batang proporsional** yang memperlihatkan perbandingan jejak ukuran awal vs hasil kompresi beserta ruang byte yang dihemat.
+* **Bebas Em Dash (R-02 Compliance)**: Semua copywriting, placeholder data, dan judul menggunakan pemisah teknis (`/`, `·`, `-`) tanpa tanda baca em dash klise.
+* **100% Responsif & Touch-Friendly**: Dioptimalkan dari layar ponsel sempit (320px) hingga monitor ultra-wide tanpa horizontal scroll.
+* **Zero `!important` War**: Kode CSS berbasis Tailwind v4 murni dengan CSS custom properties semantik.
+
+Panduan lengkap desain dapat dibaca pada berkas [DESIGN.md](./DESIGN.md).
 
 ---
 
@@ -93,17 +105,17 @@ Berikut adalah alur pemrosesan gambar di dalam KempiZzz:
 
 ```mermaid
 flowchart TD
-    A[Input Gambar: Drag & Drop / Folder / Clipboard / Picker] --> B[File Loader & Validator]
+    A["Input Gambar: Drag & Drop / Folder / Clipboard / Picker"] --> B[File Loader & Validator]
     B -->|Cek Batasan 200 File / 500 MB| C{Format HEIC?}
-    C -->|Ya| D[heic2any: Konversi ke JPEG Blob]
+    C -->|Ya| D["heic2any: Konversi ke JPEG Blob"]
     C -->|Tidak| E[Baca EXIF Orientation & Ekstrak Dimensi]
     D --> E
     E --> F[Antrean Batch Compression Manager]
-    F --> G[Worker Pool Dispatcher: Concurrency 2-4 Threads]
+    F --> G["Worker Pool Dispatcher: Concurrency 2-4 Threads"]
     
     subgraph Engine Kompresi Per-Item
         G --> H{Pilihan Mode}
-        H -->|Target Ukuran| I[Binary Search Quality: 0.40 - 0.92]
+        H -->|Target Ukuran| I["Binary Search Quality: 0.40 - 0.92"]
         I -->|Melebihi Target di Kualitas Minimum?| J[Downscale Dimensi 10% Bertahap]
         J --> I
         H -->|Manual Quality| K[Canvas Render pada Kualitas Tetap]
@@ -119,8 +131,6 @@ flowchart TD
 ---
 
 ## 🔬 Cara Kerja Algoritma Kompresi
-
-Algoritma pencarian target ukuran pada KempiZzz dirancang untuk memberikan rasio kompresi optimal tanpa mengorbankan kualitas gambar secara ekstrem:
 
 1. **Resolusi Output Awal**: Dimensi awal dihitung berdasarkan orientasi EXIF dan batas lebar maksimal (*Max Width*) jika opsi resize aktif.
 2. **Pengecekan Kualitas Atas (`quality = 0.92`)**: Jika ukuran file pada kualitas tinggi sudah memenuhi target, proses selesai seketika (*lossless-like quality*).
@@ -143,15 +153,13 @@ Algoritma pencarian target ukuran pada KempiZzz dirancang untuk memberikan rasio
 
 ## 💻 Teknologi yang Digunakan
 
-Aplikasi ini dibangun menggunakan ekosistem teknologi web mutakhir:
-
 - **Frontend Core**: [React 19](https://react.dev/)
 - **Bahasa**: [TypeScript 5.x](https://www.typescriptlang.org/)
 - **Build Tool & Dev Server**: [Vite 8](https://vitejs.dev/)
 - **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) dengan `@tailwindcss/vite`
 - **Tipografi**: *Plus Jakarta Sans* & *JetBrains Mono*
-- **Ikon**: [Bootstrap Icons](https://icons.getbootstrap.com/) & [Lucide React](https://lucide.dev/)
-- **Kompresi Arsip**: [fflate](https://github.com/101arrowz/fflate) (Fast ZIP compression engine)
+- **Ikon**: Geometric SVG Icons mandiri & [Lucide](https://lucide.dev/)
+- **Kompresi Arsip**: [fflate](https://github.com/101arrowz/fflate)
 - **Decoder HEIC**: [heic2any](https://github.com/alexcorvi/heic2any)
 - **Animasi**: [Motion](https://motion.dev/)
 
@@ -160,9 +168,9 @@ Aplikasi ini dibangun menggunakan ekosistem teknologi web mutakhir:
 ## 🚀 Memulai (Quick Start)
 
 ### Prasyarat
-Pastikan Anda telah menginstal salah satu runtime/package manager berikut di komputer Anda:
+Pastikan Anda telah menginstal runtime/package manager berikut:
 - **Node.js** (versi 18.0.0 atau lebih baru) dan **npm** / **pnpm** / **yarn**, ATAU
-- **Bun** (disarankan untuk performa instalasi ultra cepat)
+- **Bun** (disarankan untuk performa instalasi cepat)
 
 ### 1. Clone Repositori
 ```bash
@@ -185,22 +193,15 @@ npm install
 bun run dev
 # atau: npm run dev
 ```
-Buka browser dan akses alamat lokal:
+Buka peramban dan akses alamat lokal:
 ```text
 http://localhost:3000
 ```
 
 ### 4. Build untuk Produksi
-Untuk mengompilasi kode menjadi aset produksi yang teroptimasi:
 ```bash
 bun run build
 # atau: npm run build
-```
-
-Untuk melihat pratinjau hasil build lokal:
-```bash
-bun run preview
-# atau: npm run preview
 ```
 
 ---
@@ -209,22 +210,28 @@ bun run preview
 
 ```text
 KempiZzz/
+├── DESIGN.md                      # Panduan sistem desain Swiss Minimalist & Anti-Slop
 ├── public/
-│   └── kempizzz.svg               # Logo dan favicon KempiZzz
+│   ├── favicon.ico                # Favicon multi-resolusi
+│   ├── favicon.png                # Favicon resolusi tinggi (512x512)
+│   ├── logo.png                   # Brand logo resmi (Light Mode)
+│   ├── logo-dark.png              # Brand logo resmi (Dark Mode)
+│   └── kempizzz.svg               # Aset vektor fallback
 ├── src/
 │   ├── components/                # Komponen antarmuka React
 │   │   ├── BeforeAfterViewer.tsx  # Modal slider perbandingan sebelum & sesudah
 │   │   ├── Dropzone.tsx           # Area unggah berkas (drag, drop, paste)
 │   │   ├── FileItem.tsx           # Kartu baris item dalam daftar antrean
-│   │   ├── FileList.tsx           # Kontainer daftar antrean berkas
+│   │   ├── FileList.tsx           # Kontainer antrean berkas dengan filter & pencarian
 │   │   ├── FullPageDropOverlay.tsx# Overlay visual saat drag over ke jendela browser
-│   │   ├── Header.tsx             # Bilah navigasi atas (branding & dark mode switch)
-│   │   ├── Logo.tsx               # Komponen logo kustom KempiZzz
-│   │   ├── ResultSummary.tsx      # Panel metrik ringkasan penghematan & aksi ZIP
+│   │   ├── Header.tsx             # Bilah navigasi atas (branding & theme switch)
+│   │   ├── Icons.tsx              # Kumpulan ikon vektor geometris mandiri
+│   │   ├── Logo.tsx               # Komponen logo responsif adaptif tema
+│   │   ├── ResultSummary.tsx      # Panel Visual Delta bar & batch ZIP downloader
 │   │   ├── SettingsPanel.tsx      # Panel konfigurasi (mode, kualitas, format, resize)
-│   │   └── Toast.tsx              # Komponen notifikasi pop-up
+│   │   └── Toast.tsx              # Notifikasi pop-up status
 │   ├── lib/                       # Modul utilitas & engine kompresi
-│   │   ├── compressionWorker.ts   # Web Worker script untuk kompresi di latar belakang
+│   │   ├── compressionWorker.ts   # Web Worker script kompresi di latar belakang
 │   │   ├── compressToTarget.ts    # Algoritma kompresi biner & canvas rendering
 │   │   ├── exifOrientation.ts     # Parser dan penyesuaian rotasi EXIF
 │   │   ├── fileLoader.ts          # Validasi berkas, ekstraksi folder, & heic2any
@@ -233,8 +240,8 @@ KempiZzz/
 │   │   └── zipBuilder.ts          # Builder arsip ZIP otomatis via fflate
 │   ├── types/
 │   │   └── index.ts               # Definisi tipe data TypeScript
-│   ├── App.tsx                    # Komponen induk & state management
-│   ├── index.css                  # Tema Tailwind CSS v4 & custom glass style
+│   ├── App.tsx                    # Komponen induk & alur kerja workspace
+│   ├── index.css                  # Tema Tailwind CSS v4 & custom slider taktil
 │   └── main.tsx                   # Entry point aplikasi React
 ├── index.html                     # Dokumen HTML dasar & metadata SEO
 ├── package.json                   # Definisi paket, skrip, dan dependensi
@@ -248,11 +255,9 @@ KempiZzz/
 
 KempiZzz dirancang dengan filosofi **Privacy-First**:
 
-> *"Data Anda adalah milik Anda sepenuhnya."*
-
 1. **Nol Pengiriman Data**: KempiZzz tidak memiliki endpoint backend penampung file gambar.
 2. **Nol Pelacakan Sensitif**: Foto tidak disimpan di server, database, maupun cloud storage manapun.
-3. **Pembersihan Memori Otomatis**: Semua URL objek lokal (`blob:`) yang dibuat selama sesi secara aktif dibersihkan (*revoked*) dari memori peramban saat item dihapus atau jendela ditutup untuk mencegah *memory leaks*.
+3. **Pembersihan Memori Otomatis**: Semua URL objek lokal (`blob:`) yang dibuat selama sesi secara aktif dibersihkan (*revoked*) dari memori peramban saat item dihapus atau jendela ditutup untuk mencegah kebocoran memori (*memory leaks*).
 
 ---
 
@@ -285,7 +290,7 @@ Proyek ini didistribusikan di bawah lisensi **MIT**. Lihat berkas [LICENSE](./LI
 
 <div align="center">
 
-  Dibuat dengan ❤️ oleh **[Lutfi Hafiyyan](https://github.com/luthafiyyan)**
+  Dibuat dengan dedikasi oleh **[Lutfi Hafiyyan](https://github.com/luthafiyyan)**
 
   *Jika KempiZzz membantu pekerjaan Anda, jangan lupa beri bintang ⭐ di repositori ini!*
 
