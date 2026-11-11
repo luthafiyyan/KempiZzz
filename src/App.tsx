@@ -434,11 +434,6 @@ export default function App() {
         {/* Workspace Title & Telemetry Header */}
         <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-neutral-200 dark:border-neutral-800">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#0052ff] dark:text-[#3b82f6] mb-1">
-              <span>● WORKSPACE</span>
-              <span className="text-neutral-300 dark:text-neutral-700">/</span>
-              <span className="text-neutral-500 dark:text-neutral-400">ENGINE V1.0</span>
-            </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
               Kompresi Gambar Lokal &amp; Presisi
             </h1>
