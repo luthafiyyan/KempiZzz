@@ -89,10 +89,13 @@ Foto identitas penting, scan dokumen rahasia, portofolio desain, maupun dokument
 
 KempiZzz dibangun mengikuti standar guardrail desain **[Anti-Slop](https://github.com/miqdadbadjuber/anti-slop)** untuk mencegah template generik dan klise bawaan AI:
 
-* **Palet Warna Monokromatik & Aksen Presisi**: Latar *Warm Paper* (`#fbfbfa`) dan *Deep Carbon* (`#101113`) dengan aksen **Swiss Precision Blue** (`#0052ff` / `#3b82f6`). Tanpa gradasi ungu/indigo generik.
+* **Palet Warna Monokromatik & Aksen Presisi**: Latar *Warm Paper* (`#f9f9f8`) dan *Deep Carbon* (`#101113`) dengan aksen **Swiss Precision Blue** (`#0052ff` / `#3b82f6`). Tanpa gradasi ungu/indigo generik.
+* **Tata Letak Instrumen Dua Kolom**: Area dropzone & antrean di sisi utama berdampingan dengan panel parameter kompresi yang selalu siap diakses bahkan sebelum berkas diunggah.
 * **Visual Delta Telemetry**: Menggantikan kartu statis angka standar dengan **grafik batang proporsional** yang memperlihatkan perbandingan jejak ukuran awal vs hasil kompresi beserta ruang byte yang dihemat.
 * **Bebas Em Dash (R-02 Compliance)**: Semua copywriting, placeholder data, dan judul menggunakan pemisah teknis (`/`, `·`, `-`) tanpa tanda baca em dash klise.
-* **100% Responsif & Touch-Friendly**: Dioptimalkan dari layar ponsel sempit (320px) hingga monitor ultra-wide tanpa horizontal scroll.
+* **100% Responsif & Touch-Friendly (≥ 44px)**: Dioptimalkan dari layar ponsel sempit (320px) hingga monitor ultra-wide tanpa horizontal scroll, dengan target sentuh tombol minimal 44px (mematuhi *antislop-layoutmobile*).
+* **Aksesibilitas Penuh (WCAG AA & Keyboard Ready)**: Navigasi keyboard penuh dengan ring fokus `:focus-visible`, kepatuhan `prefers-reduced-motion`, dan semantik ARIA yang valid.
+* **Bebas Aset Pemblokir Rendering**: Nol render-blocking external stylesheets/scripts pada dokumen HTML demi performa muat instan.
 * **Zero `!important` War**: Kode CSS berbasis Tailwind v4 murni dengan CSS custom properties semantik.
 
 Panduan lengkap desain dapat dibaca pada berkas [DESIGN.md](./DESIGN.md).
@@ -187,6 +190,7 @@ bun install
 ```bash
 npm install
 ```
+*(Catatan: `package-lock.json` disertakan untuk memastikan resolusi dependensi yang identik dan stabil).*
 
 ### 3. Jalankan Server Pengembangan (Dev Server)
 ```bash
