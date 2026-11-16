@@ -344,6 +344,11 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               <span className="text-[11px] text-[#585a5e] dark:text-[#96989e] block pl-6">
                 Dinonaktifkan secara bawaan demi privasi data
               </span>
+              {settings.preserveExif && (
+                <span className="text-[11px] text-amber-600 dark:text-amber-400 block pl-6 leading-relaxed">
+                  Perhatian: Opsi ini menyertakan koordinat GPS lokasi pemotretan pada berkas JPEG hasil.
+                </span>
+              )}
             </div>
           </div>
         </details>

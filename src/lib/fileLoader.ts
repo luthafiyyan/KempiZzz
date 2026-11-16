@@ -4,6 +4,8 @@ import { getExifOrientation } from './exifOrientation';
 
 export const MAX_FILES_LIMIT = 200;
 export const MAX_TOTAL_BYTES = 500 * 1024 * 1024; // 500 MB
+export const MAX_DIMENSION_LIMIT = 16384; // 16K pixels per side
+export const MAX_PIXELS_LIMIT = 64 * 1024 * 1024; // 64 Megapixels (~256 MB raw RGBA buffer)
 
 export interface FileValidationResult {
   validFiles: File[];
@@ -213,38 +215,62 @@ export async function extractFilesFromDataTransfer(
 }
 
 /**
- * Create an ImageItem from a File, extracting orientation, thumbnail, and dimensions
+ * Create an ImageItem from a File, extracting orientation, thumbnail, and dimensions.
+ * Includes bounds checking against Decompression Bomb / Pixel Flood DoS.
  */
 export async function processFileToImageItem(rawFile: File): Promise<ImageItem> {
   const { blob, mimeType, name } = await convertHeicIfNeeded(rawFile);
-
   const orientation = await getExifOrientation(blob);
-  const originalUrl = URL.createObjectURL(blob);
 
-  // Extract dimensions
-  const dimensions = await new Promise<{ width: number; height: number }>((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      resolve({ width: img.naturalWidth, height: img.naturalHeight });
-    };
-    img.onerror = () => {
-      resolve({ width: 0, height: 0 });
-    };
-    img.src = originalUrl;
-  });
+  let originalUrl = '';
+  try {
+    originalUrl = URL.createObjectURL(blob);
 
-  return {
-    id: `${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-    file: blob instanceof File ? blob : new File([blob], name, { type: mimeType }),
-    name,
-    originalSize: blob.size,
-    originalWidth: dimensions.width,
-    originalHeight: dimensions.height,
-    originalFormat: mimeType,
-    originalUrl,
-    thumbnailUrl: originalUrl,
-    exifOrientation: orientation,
-    status: 'idle',
-    progress: 0,
-  };
+    // Extract dimensions
+    const dimensions = await new Promise<{ width: number; height: number }>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        resolve({ width: img.naturalWidth, height: img.naturalHeight });
+      };
+      img.onerror = () => {
+        reject(new Error(`Gagal memuat gambar "${name}": berkas rusak atau format tidak didukung.`));
+      };
+      img.src = originalUrl;
+    });
+
+    if (dimensions.width <= 0 || dimensions.height <= 0) {
+      throw new Error(`Dimensi gambar "${name}" tidak valid.`);
+    }
+
+    // Guardrail against Decompression Bomb / Pixel Flood DoS
+    if (
+      dimensions.width > MAX_DIMENSION_LIMIT ||
+      dimensions.height > MAX_DIMENSION_LIMIT ||
+      dimensions.width * dimensions.height > MAX_PIXELS_LIMIT
+    ) {
+      throw new Error(
+        `Dimensi gambar "${name}" terlalu besar (${dimensions.width}×${dimensions.height}px). Maksimal ${MAX_DIMENSION_LIMIT}px per sisi untuk mencegah kehabisan memori.`
+      );
+    }
+
+    return {
+      id: `${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
+      file: blob instanceof File ? blob : new File([blob], name, { type: mimeType }),
+      name,
+      originalSize: blob.size,
+      originalWidth: dimensions.width,
+      originalHeight: dimensions.height,
+      originalFormat: mimeType,
+      originalUrl,
+      thumbnailUrl: originalUrl,
+      exifOrientation: orientation,
+      status: 'idle',
+      progress: 0,
+    };
+  } catch (err) {
+    if (originalUrl) {
+      URL.revokeObjectURL(originalUrl);
+    }
+    throw err;
+  }
 }

@@ -27,6 +27,22 @@ export function calculateSavedPercentage(originalBytes: number, resultBytes: num
 }
 
 /**
+ * Sanitize a string to be completely safe as a file name.
+ * Strips path traversal sequences (../, ..\), dangerous characters, and control characters.
+ */
+export function sanitizeFileName(name: string): string {
+  if (!name) return 'file';
+  let clean = name
+    .replace(/\0/g, '')
+    .replace(/\.\.[/\\]/g, '')
+    .replace(/[/\\?%*:|"<>]/g, '_')
+    .trim();
+
+  clean = clean.replace(/^[./\\]+/, '');
+  return clean || 'file';
+}
+
+/**
  * Generate output file name based on pattern and format extension.
  * Supported placeholder in pattern: {name}
  * Default pattern: '{name}_kempiZzz'
@@ -38,17 +54,20 @@ export function generateOutputFileName(
 ): string {
   const lastDot = originalFileName.lastIndexOf('.');
   const baseName = lastDot > 0 ? originalFileName.substring(0, lastDot) : originalFileName;
-  const safeBaseName = baseName.replace(/[/\\?%*:|"<>]/g, '_');
+  const safeBaseName = sanitizeFileName(baseName);
 
   const patternClean = pattern && pattern.trim() ? pattern.trim() : '{name}_kempiZzz';
   let formatted = patternClean.replace(/\{name\}/g, safeBaseName);
+
+  // Sanitize the entire resulting name to prevent Zip Slip / Path Traversal from custom pattern
+  formatted = sanitizeFileName(formatted);
 
   if (!formatted) {
     formatted = `${safeBaseName}_kempiZzz`;
   }
 
   // Ensure clean extension
-  const cleanExt = outputExtension.replace(/^\./, '').toLowerCase();
+  const cleanExt = sanitizeFileName(outputExtension.replace(/^\./, '').toLowerCase());
   return `${formatted}.${cleanExt}`;
 }
 

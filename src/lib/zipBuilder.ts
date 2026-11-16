@@ -1,6 +1,6 @@
 import { zip, Zippable } from 'fflate';
 import { ImageItem } from '../types';
-import { getFormattedDate } from './formatBytes';
+import { getFormattedDate, sanitizeFileName } from './formatBytes';
 
 /**
  * Handle duplicate filenames inside ZIP archive by appending -1, -2, etc.
@@ -50,7 +50,7 @@ export async function createBatchZip(
   const total = eligibleItems.length;
   for (let i = 0; i < total; i++) {
     const item = eligibleItems[i];
-    const rawName = item.outputFileName || item.name;
+    const rawName = sanitizeFileName(item.outputFileName || item.name);
     const finalName = deduplicateFileName(rawName, usedNames);
 
     const buffer = await item.resultBlob!.arrayBuffer();

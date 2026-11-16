@@ -214,6 +214,10 @@ bun run build
 
 ```text
 KempiZzz/
+├── anti-slop/                     # Dokumen audit Anti-Slop dan kepatuhan UI
+│   └── audit-001-2026-11-16.md    # Laporan audit desain Swiss Minimalist & Anti-Slop
+├── security/                      # Dokumen audit keamanan & assessment penetrasi
+│   └── pentest-audit-2026-11-16.md# Laporan whitebox penetration testing (OWASP Top 10)
 ├── DESIGN.md                      # Panduan sistem desain Swiss Minimalist & Anti-Slop
 ├── public/
 │   ├── favicon.ico                # Favicon multi-resolusi
@@ -257,11 +261,24 @@ KempiZzz/
 
 ## 🔒 Privasi & Keamanan
 
-KempiZzz dirancang dengan filosofi **Privacy-First**:
+KempiZzz dirancang dengan filosofi **Privacy-First & Zero-Trust Client-Side**:
 
-1. **Nol Pengiriman Data**: KempiZzz tidak memiliki endpoint backend penampung file gambar.
-2. **Nol Pelacakan Sensitif**: Foto tidak disimpan di server, database, maupun cloud storage manapun.
+1. **Nol Pengiriman Data**: KempiZzz tidak memiliki endpoint backend penampung file gambar. Semua kompresi berjalan di memori lokal peramban.
+2. **Nol Pelacakan Sensitif**: Foto tidak disimpan di server, database, maupun cloud storage pihak ketiga.
 3. **Pembersihan Memori Otomatis**: Semua URL objek lokal (`blob:`) yang dibuat selama sesi secara aktif dibersihkan (*revoked*) dari memori peramban saat item dihapus atau jendela ditutup untuk mencegah kebocoran memori (*memory leaks*).
+
+### 🛡️ Audit Keamanan & Hardening (Penetration Testing Verified)
+Aplikasi telah melalui proses audit keamanan komprehensif berbasis metodologi **Whitebox Penetration Testing & Threat Modeling (OWASP Top 10 Client-Side)**:
+
+* **Mitigasi Zip Slip / Path Traversal (SEC-01)**: Penamaan arsip ZIP disanitasi secara ketat terhadap urutan traversal (`../`, `..\`) dan karakter reserved sistem operasi pada pustaka `fflate`.
+* **Proteksi Pixel Flood / Decompression Bomb DoS (SEC-02)**: Validasi batas maksimum dimensi gambar (maksimal 16.384px per sisi atau total 64 Megapiksel) untuk mencegah crash memori RAM peramban akibat *image decompression bomb*.
+* **Kebijakan Keamanan Konten / CSP & Aset Lokal (SEC-03)**: Integrasi Content Security Policy (`default-src 'self'`) pada dokumen HTML serta isolasi ikon mandiri tanpa CDN eksternal yang rentan manipulasi supply chain.
+* **Advisory Retensi Metadata Lokasi GPS (SEC-04)**: Peringatan visual transparan di antarmuka pengguna saat opsi pertahankan metadata EXIF diaktifkan agar privasi koordinat geotag tetap terjaga.
+* **Higienitas Dependensi (SEC-05)**: Eliminasi paket server berlebih (`express`, `@google/genai`) demi memastikan basis kode murni aplikasi statis tanpa celah dependensi tidak terpakai.
+
+Laporan audit lengkap dapat dibaca pada:
+- [Laporan Audit Keamanan & Penetration Testing](./security/pentest-audit-2026-11-16.md)
+- [Laporan Audit Desain & Kepatuhan Anti-Slop](./anti-slop/audit-001-2026-11-16.md)
 
 ---
 
