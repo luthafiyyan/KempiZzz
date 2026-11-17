@@ -18,6 +18,8 @@
     <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS v4" /></a>
     <a href="./anti-slop/audit-001-2026-11-16.md"><img src="https://img.shields.io/badge/Anti--Slop-Verified-0052FF?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Anti-Slop Verified" /></a>
     <a href="./security/pentest-audit-2026-11-16.md"><img src="https://img.shields.io/badge/Security-PentestGPT%20Audited-10B981?style=for-the-badge&logo=shield&logoColor=white" alt="Security PentestGPT Audited" /></a>
+    <a href="#-fitur-utama"><img src="https://img.shields.io/badge/PWA-Ready-f97316?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA Ready" /></a>
+    <a href="#6-menjalankan-automated-test-suite"><img src="https://img.shields.io/badge/Tests-23%20Passed-10B981?style=for-the-badge&logo=node.js&logoColor=white" alt="Tests Passed" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-amber.svg?style=for-the-badge" alt="License MIT" /></a>
   </p>
 
@@ -89,6 +91,15 @@ Foto identitas penting, scan dokumen rahasia, portofolio desain, maupun dokument
 - **Pola Nama File Dinamis**: Kustomisasi nama file unduhan menggunakan placeholder (misal: `{name}_kempiZzz` atau `kempis_{name}`).
 - **Privasi Metadata EXIF**: Opsi untuk membersihkan data sensitif (titik koordinat GPS lokasi, tanggal pengambilan, tipe kamera) atau mempertahankannya jika dibutuhkan.
 - **Auto-Rotasi EXIF Orientation**: Otomatis mendeteksi rotasi orientasi kamera smartphone (orientasi EXIF 1-8) agar foto potret tidak terbalik.
+- **Proteksi Transparansi PNG**: Konversi PNG/WebP transparan ke JPEG otomatis dialasi latar belakang putih solid untuk mencegah artefak layar hitam.
+
+### 📱 9. Dukungan PWA & Offline Penuh (*Progressive Web App*)
+- KempiZzz dapat di-install langsung ke perangkat (Windows, macOS, Android, iOS) melalui browser.
+- Dilengkapi **Service Worker Cache-First** dan Web App Manifest (`manifest.json`), sehingga aplikasi tetap dapat dibuka dan berfungsi penuh mengompresi gambar tanpa sambungan internet.
+
+### ⚡ 10. Pemuatan Cepat & Code Splitting
+- Decoder berat Apple HEIC (`heic2any`) dipecah secara dinamis (*lazy-loaded chunk*) dan hanya diunduh saat ada foto iPhone yang diunggah.
+- Ukuran muat awal JavaScript utama teroptimasi hingga hanya **~91 kB (gzipped)**.
 
 ---
 
@@ -177,10 +188,12 @@ flowchart TD
 - **Bahasa**: [TypeScript 5.x](https://www.typescriptlang.org/)
 - **Build Tool & Dev Server**: [Vite 8](https://vitejs.dev/)
 - **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) dengan `@tailwindcss/vite`
+- **Offline & PWA**: Service Worker Cache-First & Web App Manifest
+- **Automated Testing**: Node.js Native Test Runner (`node:test`)
 - **Tipografi**: *Plus Jakarta Sans* & *JetBrains Mono*
 - **Ikon**: Geometric SVG Icons mandiri & [Lucide](https://lucide.dev/)
 - **Kompresi Arsip**: [fflate](https://github.com/101arrowz/fflate)
-- **Decoder HEIC**: [heic2any](https://github.com/alexcorvi/heic2any)
+- **Decoder HEIC**: [heic2any](https://github.com/alexcorvi/heic2any) (Dynamic Import)
 - **Animasi**: [Motion](https://motion.dev/)
 
 ---
@@ -346,7 +359,7 @@ Proyek ini didistribusikan di bawah lisensi **MIT**. Lihat berkas [LICENSE](./LI
 
 <div align="center">
 
-  Dibuat dengan dedikasi oleh **[Lutfi Hafiyyan](https://github.com/luthafiyyan)**
+  &copy; 2026 **KempiZzz** · Developed by **[Luthafiyyan](https://www.threads.com/@luthafiyyan_)**
 
   *Jika KempiZzz membantu pekerjaan Anda, jangan lupa beri bintang ⭐ di repositori ini!*
 
