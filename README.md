@@ -231,6 +231,12 @@ bun run preview
 # atau: npm run preview
 ```
 
+### 6. Menjalankan Automated Test Suite
+```bash
+npm test
+# Menjalankan 23 automated tests (formatBytes, sanitizeFileName, fileLoader)
+```
+
 ---
 
 ## 📁 Struktur Proyek
@@ -241,13 +247,18 @@ KempiZzz/
 │   └── audit-001-2026-11-16.md    # Laporan audit desain Swiss Minimalist & Anti-Slop
 ├── security/                      # Dokumen audit keamanan & assessment penetrasi
 │   └── pentest-audit-2026-11-16.md# Laporan whitebox penetration testing (OWASP Top 10)
+├── tests/                         # Automated test suite (Node test runner)
+│   ├── formatBytes.test.ts        # Test kalkulasi ukuran, persentase, & sanitasi path
+│   └── fileLoader.test.ts         # Test validasi batas batch & deteksi tipe file
 ├── DESIGN.md                      # Panduan sistem desain Swiss Minimalist & Anti-Slop
 ├── public/
 │   ├── favicon.ico                # Favicon multi-resolusi
 │   ├── favicon.png                # Favicon resolusi tinggi (512x512)
 │   ├── logo.png                   # Brand logo resmi (Light Mode)
 │   ├── logo-dark.png              # Brand logo resmi (Dark Mode)
-│   └── kempizzz.svg               # Aset vektor fallback
+│   ├── kempizzz.svg               # Aset vektor fallback
+│   ├── manifest.json              # Web App Manifest untuk dukungan PWA
+│   └── sw.js                      # Service Worker untuk caching offline-first
 ├── src/
 │   ├── components/                # Komponen antarmuka React
 │   │   ├── BeforeAfterViewer.tsx  # Modal slider perbandingan sebelum & sesudah

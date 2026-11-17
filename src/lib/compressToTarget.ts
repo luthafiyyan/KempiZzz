@@ -85,13 +85,15 @@ async function canvasToBlob(
 }
 
 /**
- * Render image source onto a canvas with target width, height, and orientation.
+ * Render image source onto a canvas with target width, height, orientation, and optional background fill.
+ * When converting transparent PNG/WebP to JPEG, filling with white prevents an uninitialized black background.
  */
 function renderToCanvas(
   imageSource: CanvasImageSource,
   targetWidth: number,
   targetHeight: number,
-  orientation: number
+  orientation: number,
+  fillBackground?: string
 ): HTMLCanvasElement | OffscreenCanvas {
   let canvas: HTMLCanvasElement | OffscreenCanvas;
   if (typeof OffscreenCanvas !== 'undefined') {
@@ -102,12 +104,18 @@ function renderToCanvas(
     canvas.height = targetHeight;
   }
 
-  const ctx = canvas.getContext('2d', { alpha: true }) as
+  const ctx = canvas.getContext('2d', { alpha: !fillBackground }) as
     | CanvasRenderingContext2D
     | OffscreenCanvasRenderingContext2D;
 
   if (!ctx) {
     throw new Error('Gagal menginisialisasi konteks 2D canvas.');
+  }
+
+  // If exporting to a format that doesn't support alpha (e.g. JPEG), fill background with solid white
+  if (fillBackground) {
+    ctx.fillStyle = fillBackground;
+    ctx.fillRect(0, 0, targetWidth, targetHeight);
   }
 
   // Use high-quality image smoothing
@@ -216,10 +224,13 @@ export async function compressImageItem(
       baseHeight = Math.round(baseHeight * scale);
     }
 
+    const isJpeg = mimeType === 'image/jpeg' || mimeType === 'image/jpg';
+    const bgFill = isJpeg ? '#ffffff' : undefined;
+
     // Manual quality mode
     if (settings.mode === 'manual') {
       onProgress?.(50, `Mengompres kualitas ${(settings.manualQuality * 100).toFixed(0)}%...`);
-      const canvas = renderToCanvas(loaded.source, baseWidth, baseHeight, item.exifOrientation);
+      const canvas = renderToCanvas(loaded.source, baseWidth, baseHeight, item.exifOrientation, bgFill);
       let resultBlob = await canvasToBlob(canvas, mimeType, settings.manualQuality);
 
       if (settings.preserveExif && exifSegment && mimeType === 'image/jpeg') {
@@ -270,7 +281,7 @@ export async function compressImageItem(
         currentHeight = nextHeight;
       }
 
-      const canvas = renderToCanvas(loaded.source, currentWidth, currentHeight, item.exifOrientation);
+      const canvas = renderToCanvas(loaded.source, currentWidth, currentHeight, item.exifOrientation, bgFill);
 
       // If output is PNG, quality is ignored by browser canvas toBlob
       if (mimeType === 'image/png') {
@@ -354,7 +365,7 @@ export async function compressImageItem(
 
     if (!bestBlob) {
       // Fallback
-      const fallbackCanvas = renderToCanvas(loaded.source, baseWidth, baseHeight, item.exifOrientation);
+      const fallbackCanvas = renderToCanvas(loaded.source, baseWidth, baseHeight, item.exifOrientation, bgFill);
       bestBlob = await canvasToBlob(fallbackCanvas, mimeType, 0.7);
       bestBlobSize = bestBlob.size;
     }

@@ -1,0 +1,23 @@
+{
+  "name": "KempiZzz — Image Compression Studio",
+  "short_name": "KempiZzz",
+  "description": "Kompresor gambar massal 100% di browser. Cepat, privat, tanpa upload server, dan hemat memori.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101113",
+  "theme_color": "#0052ff",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

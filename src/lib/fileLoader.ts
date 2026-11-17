@@ -1,6 +1,5 @@
-import heic2any from 'heic2any';
-import { ImageItem } from '../types';
-import { getExifOrientation } from './exifOrientation';
+import type { ImageItem } from '../types/index.ts';
+import { getExifOrientation } from './exifOrientation.ts';
 
 export const MAX_FILES_LIMIT = 200;
 export const MAX_TOTAL_BYTES = 500 * 1024 * 1024; // 500 MB
@@ -75,7 +74,7 @@ export function isHeicFile(file: File | Blob, filename: string): boolean {
 }
 
 /**
- * Convert HEIC file to JPEG Blob using heic2any
+ * Convert HEIC file to JPEG Blob using heic2any (lazy-loaded on demand)
  */
 export async function convertHeicIfNeeded(
   file: File
@@ -85,11 +84,14 @@ export async function convertHeicIfNeeded(
   }
 
   try {
-    const conversionResult = await (heic2any as unknown as (options: {
+    const heic2anyModule = await import('heic2any');
+    const heic2anyFn = (heic2anyModule.default || heic2anyModule) as unknown as (options: {
       blob: Blob;
       toType: string;
       quality?: number;
-    }) => Promise<Blob | Blob[]>)({
+    }) => Promise<Blob | Blob[]>;
+
+    const conversionResult = await heic2anyFn({
       blob: file,
       toType: 'image/jpeg',
       quality: 0.95,
