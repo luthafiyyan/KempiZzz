@@ -1,7 +1,11 @@
 <div align="center">
 
-  <img src="./public/logo.png" alt="KempiZzz Logo" width="280" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./public/logo-dark.png" width="300">
+    <img src="./public/logo.png" alt="KempiZzz Logo" width="300">
+  </picture>
 
+  <br />
   <br />
 
   **Kompresor gambar massal 100% di browser. Cepat, privat, tanpa upload server, dan hemat memori.**
@@ -12,7 +16,8 @@
     <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" /></a>
     <a href="https://vitejs.dev/"><img src="https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" /></a>
     <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS v4" /></a>
-    <a href="#-privasi--keamanan"><img src="https://img.shields.io/badge/Privacy-100%25%20Client--Side-10B981?style=for-the-badge&logo=shield&logoColor=white" alt="Privacy First" /></a>
+    <a href="./anti-slop/audit-001-2026-11-16.md"><img src="https://img.shields.io/badge/Anti--Slop-Verified-0052FF?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Anti-Slop Verified" /></a>
+    <a href="./security/pentest-audit-2026-11-16.md"><img src="https://img.shields.io/badge/Security-PentestGPT%20Audited-10B981?style=for-the-badge&logo=shield&logoColor=white" alt="Security PentestGPT Audited" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-amber.svg?style=for-the-badge" alt="License MIT" /></a>
   </p>
 
@@ -22,9 +27,10 @@
     <a href="#-desain-swiss-minimalist--anti-slop">Desain &amp; Anti-Slop</a> •
     <a href="#-arsitektur--alur-kerja">Arsitektur</a> •
     <a href="#-cara-kerja-algoritma-kompresi">Algoritma</a> •
-    <a href="#-memulai-quick-start">Panduan Instalasi</a> •
     <a href="#-format-yang-didukung">Format Didukung</a> •
-    <a href="#-struktur-proyek">Struktur Proyek</a>
+    <a href="#-memulai-quick-start">Panduan Instalasi</a> •
+    <a href="#-struktur-proyek">Struktur Proyek</a> •
+    <a href="#-privasi--keamanan">Keamanan &amp; Privasi</a>
   </p>
 
 </div>
@@ -76,6 +82,7 @@ Foto identitas penting, scan dokumen rahasia, portofolio desain, maupun dokument
 ### 📦 7. Pengarsipan ZIP Instan & Cerdas
 - Unduh semua hasil kompresi dalam satu paket arsip `.zip` berkecepatan tinggi berkat integrasi pustaka `fflate`.
 - Dilengkapi mekanisme **Auto-Deduplikasi Nama**: Mencegah tabrakan nama file identik di dalam file ZIP (`foto-1.jpg`, `foto-2.jpg`).
+- Terlindungi dari kerentanan *Zip Slip / Path Traversal* via modul sanitasi nama berkas ketat.
 
 ### ⚙️ 8. Pengaturan Lanjutan (*Advanced Customization*)
 - **Batasi Lebar Maksimal (*Max Width Resize*)**: Turunkan resolusi gambar raksasa (preset 1080p, 1280p, 1920p, 2560p) dengan rasio aspek yang tetap proporsional.
@@ -89,7 +96,7 @@ Foto identitas penting, scan dokumen rahasia, portofolio desain, maupun dokument
 
 KempiZzz dibangun mengikuti standar guardrail desain **[Anti-Slop](https://github.com/miqdadbadjuber/anti-slop)** untuk mencegah template generik dan klise bawaan AI:
 
-* **Palet Warna Monokromatik & Aksen Presisi**: Latar *Warm Paper* (`#f9f9f8`) dan *Deep Carbon* (`#101113`) dengan aksen **Swiss Precision Blue** (`#0052ff` / `#3b82f6`). Tanpa gradasi ungu/indigo generik.
+* **Palet Warna Monokromatik & Aksen Presisi**: Latar *Warm Paper* (`#f9f9f8`) dan *Deep Carbon* (`#101113`) dengan aksen **Swiss Precision Blue** (`#0052ff` / `#3b82f6`). Tanpa gradasi ungu/indigo generik AI.
 * **Tata Letak Instrumen Dua Kolom**: Area dropzone & antrean di sisi utama berdampingan dengan panel parameter kompresi yang selalu siap diakses bahkan sebelum berkas diunggah.
 * **Visual Delta Telemetry**: Menggantikan kartu statis angka standar dengan **grafik batang proporsional** yang memperlihatkan perbandingan jejak ukuran awal vs hasil kompresi beserta ruang byte yang dihemat.
 * **Bebas Em Dash (R-02 Compliance)**: Semua copywriting, placeholder data, dan judul menggunakan pemisah teknis (`/`, `·`, `-`) tanpa tanda baca em dash klise.
@@ -98,7 +105,17 @@ KempiZzz dibangun mengikuti standar guardrail desain **[Anti-Slop](https://githu
 * **Bebas Aset Pemblokir Rendering**: Nol render-blocking external stylesheets/scripts pada dokumen HTML demi performa muat instan.
 * **Zero `!important` War**: Kode CSS berbasis Tailwind v4 murni dengan CSS custom properties semantik.
 
-Panduan lengkap desain dapat dibaca pada berkas [DESIGN.md](./DESIGN.md).
+### Matriks Kepatuhan Audit Anti-Slop
+
+| ID | Guardrail Anti-Slop | Aturan Terkait | Status Implementasi |
+| :--- | :--- | :--- | :--- |
+| **F-01** | Eliminasi palet indigo generik AI ke Swiss Blue (`#0052FF`) & token netral | R-01, R-29 | ✅ **Teratasi** (Sistem token monokromatik) |
+| **F-02** | Penghapusan kicker dot dekoratif palsu pada hero workspace | R-31, antislop-ui | ✅ **Teratasi** (Label teks mandiri tanpa dot) |
+| **F-03** | Pencegahan Cumulative Layout Shift (CLS) pada thumbnail antrean | R-39, R-40 | ✅ **Teratasi** (Dimensi eksplisit & rasio tetap) |
+
+Dokumentasi lengkap desain dan laporan audit dapat dibaca pada:
+- [DESIGN.md](./DESIGN.md) - Panduan Design System & Tokens
+- [anti-slop/audit-001-2026-11-16.md](./anti-slop/audit-001-2026-11-16.md) - Laporan Audit Kepatuhan Anti-Slop
 
 ---
 
@@ -109,7 +126,7 @@ Berikut adalah alur pemrosesan gambar di dalam KempiZzz:
 ```mermaid
 flowchart TD
     A["Input Gambar: Drag & Drop / Folder / Clipboard / Picker"] --> B[File Loader & Validator]
-    B -->|Cek Batasan 200 File / 500 MB| C{Format HEIC?}
+    B -->|Cek Batasan 200 File / 500 MB & Max Resolution| C{Format HEIC?}
     C -->|Ya| D["heic2any: Konversi ke JPEG Blob"]
     C -->|Tidak| E[Baca EXIF Orientation & Ekstrak Dimensi]
     D --> E
@@ -208,6 +225,12 @@ bun run build
 # atau: npm run build
 ```
 
+### 5. Preview Build Produksi
+```bash
+bun run preview
+# atau: npm run preview
+```
+
 ---
 
 ## 📁 Struktur Proyek
@@ -267,18 +290,19 @@ KempiZzz dirancang dengan filosofi **Privacy-First & Zero-Trust Client-Side**:
 2. **Nol Pelacakan Sensitif**: Foto tidak disimpan di server, database, maupun cloud storage pihak ketiga.
 3. **Pembersihan Memori Otomatis**: Semua URL objek lokal (`blob:`) yang dibuat selama sesi secara aktif dibersihkan (*revoked*) dari memori peramban saat item dihapus atau jendela ditutup untuk mencegah kebocoran memori (*memory leaks*).
 
-### 🛡️ Audit Keamanan & Hardening (Penetration Testing Verified)
-Aplikasi telah melalui proses audit keamanan komprehensif berbasis metodologi **Whitebox Penetration Testing & Threat Modeling (OWASP Top 10 Client-Side)**:
+### 🛡️ Audit Keamanan PentestGPT & Whitebox Assessment
 
-* **Mitigasi Zip Slip / Path Traversal (SEC-01)**: Penamaan arsip ZIP disanitasi secara ketat terhadap urutan traversal (`../`, `..\`) dan karakter reserved sistem operasi pada pustaka `fflate`.
-* **Proteksi Pixel Flood / Decompression Bomb DoS (SEC-02)**: Validasi batas maksimum dimensi gambar (maksimal 16.384px per sisi atau total 64 Megapiksel) untuk mencegah crash memori RAM peramban akibat *image decompression bomb*.
-* **Kebijakan Keamanan Konten / CSP & Aset Lokal (SEC-03)**: Integrasi Content Security Policy (`default-src 'self'`) pada dokumen HTML serta isolasi ikon mandiri tanpa CDN eksternal yang rentan manipulasi supply chain.
-* **Advisory Retensi Metadata Lokasi GPS (SEC-04)**: Peringatan visual transparan di antarmuka pengguna saat opsi pertahankan metadata EXIF diaktifkan agar privasi koordinat geotag tetap terjaga.
-* **Higienitas Dependensi (SEC-05)**: Eliminasi paket server berlebih (`express`, `@google/genai`) demi memastikan basis kode murni aplikasi statis tanpa celah dependensi tidak terpakai.
+Aplikasi telah melalui proses audit keamanan komprehensif mengadopsi metodologi **PentestGPT (Reconnaissance, Attack Surface Mapping, Vulnerability Analysis, Exploitation Risk, Remediation)** serta pengujian *Whitebox Threat Modeling* mengacu pada standar **OWASP Top 10 Client-Side Security**:
 
-Laporan audit lengkap dapat dibaca pada:
-- [Laporan Audit Keamanan & Penetration Testing](./security/pentest-audit-2026-11-16.md)
-- [Laporan Audit Desain & Kepatuhan Anti-Slop](./anti-slop/audit-001-2026-11-16.md)
+| ID | Klasifikasi CWE | Nama Temuan Keamanan | Tingkat Risiko | Status Remediasi |
+| :--- | :--- | :--- | :--- | :--- |
+| **SEC-01** | CWE-22 / CWE-23 | Potensi Path Traversal / Zip Slip via `filenamePattern` | Medium / High | ✅ **Teratasi** (Sanitasi Regex Path di `formatBytes.ts` & `zipBuilder.ts`) |
+| **SEC-02** | CWE-400 | Denial of Service via Pixel Flood (Decompression Bomb) | Medium | ✅ **Teratasi** (Limit Maksimal 16.384px & 64 MP di `fileLoader.ts`) |
+| **SEC-03** | CWE-353 / CWE-1021 | Ketiadaan Content Security Policy (CSP) & Subresource Integrity | Low | ✅ **Teratasi** (CSP Meta Tag di `index.html` & Ikon Mandiri) |
+| **SEC-04** | CWE-200 / CWE-359 | Retensi Koordinat GPS Sensitif Saat `preserveExif: true` | Low / Info | ✅ **Teratasi** (Advisory Peringatan GPS Transparan di UI) |
+| **SEC-05** | CWE-1104 | Dependensi Server yang Tidak Terpakai (`express`, `@google/genai`) | Low / Hygiene | ✅ **Teratasi** (Pembersihan di `package.json` & Basis Kode Murni) |
+
+Laporan audit keamanan lengkap dapat dibaca pada [security/pentest-audit-2026-11-16.md](./security/pentest-audit-2026-11-16.md).
 
 ---
 
