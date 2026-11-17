@@ -24,13 +24,8 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
         </div>
 
-        {/* Right: Engine Indicator & Theme Toggle */}
+        {/* Right: Theme Toggle */}
         <div className="flex items-center gap-2.5">
-          <div className="hidden xs:flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-mono bg-[#f2f2f0] dark:bg-[#202124] text-[#585a5e] dark:text-[#96989e] border border-[#e4e4e1] dark:border-[#282a2e]">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span>Web Worker Client-side</span>
-          </div>
-
           <button
             type="button"
             onClick={onToggleDarkMode}

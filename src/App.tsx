@@ -516,15 +516,10 @@ export default function App() {
       <Toast toasts={toasts} onDismiss={dismissToast} />
 
       {/* Minimalist Swiss Utility Micro-Footer */}
-      <footer className="mt-auto py-3.5 px-4 sm:px-6 border-t border-[#e4e4e1] dark:border-[#282a2e]">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono text-[#585a5e] dark:text-[#96989e]">
-          <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span>Pemrosesan lokal client-side · Tanpa upload server</span>
-          </div>
-
-          <div>
-            <span>&copy; 2026 KempiZzz · Dibuat oleh </span>
+      <footer className="mt-auto py-4 px-4 sm:px-6 border-t border-[#e4e4e1] dark:border-[#282a2e]">
+        <div className="max-w-6xl mx-auto flex items-center justify-center text-center text-xs font-mono text-[#585a5e] dark:text-[#96989e]">
+          <p>
+            &copy; 2026 KempiZzz · Developed by{' '}
             <a
               href="https://www.threads.com/@luthafiyyan_"
               target="_blank"
@@ -533,7 +528,7 @@ export default function App() {
             >
               Luthafiyyan
             </a>
-          </div>
+          </p>
         </div>
       </footer>
     </div>
