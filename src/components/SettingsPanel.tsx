@@ -1,12 +1,19 @@
 import React from 'react';
 import { CompressionSettings, OutputFormat } from '../types';
-import { IconSliders } from './Icons';
+import { IconSliders, IconPlay, IconDownload, IconRotateCcw, IconX } from './Icons';
 
 interface SettingsPanelProps {
   settings: CompressionSettings;
   onChange: (newSettings: CompressionSettings) => void;
   hasPngFiles: boolean;
   disabled?: boolean;
+  fileCount?: number;
+  isProcessing?: boolean;
+  hasFinishedItems?: boolean;
+  canStart?: boolean;
+  onStartCompress?: () => void;
+  onCancelCompress?: () => void;
+  onDownloadZip?: () => void;
 }
 
 export const SettingsPanel: React.FC<SettingsPanelProps> = ({
@@ -14,6 +21,13 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   onChange,
   hasPngFiles,
   disabled = false,
+  fileCount = 0,
+  isProcessing = false,
+  hasFinishedItems = false,
+  canStart = false,
+  onStartCompress,
+  onCancelCompress,
+  onDownloadZip,
 }) => {
   const updateSetting = <K extends keyof CompressionSettings>(
     key: K,
@@ -54,12 +68,12 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           <label className="text-xs font-medium text-[#585a5e] dark:text-[#96989e] block">
             Mode Optimasi
           </label>
-          <div className="grid grid-cols-2 gap-1 p-1 bg-[#f2f2f0] dark:bg-[#202124] rounded-lg border border-[#e4e4e1] dark:border-[#282a2e]">
+          <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#f2f2f0] dark:bg-[#202124] rounded-lg border border-[#e4e4e1] dark:border-[#282a2e]">
             <button
               type="button"
               disabled={disabled}
               onClick={() => updateSetting('mode', 'target')}
-              className={`min-h-[38px] py-1.5 px-3 text-xs font-semibold rounded-md transition-all ${
+              className={`min-h-[42px] py-2 px-3 text-xs font-semibold rounded-md transition-all ${
                 settings.mode === 'target'
                   ? 'bg-white dark:bg-[#18191c] text-[#111214] dark:text-[#f4f4f6] shadow-xs border border-[#e4e4e1] dark:border-[#282a2e]'
                   : 'text-[#585a5e] dark:text-[#96989e] hover:text-[#111214] dark:hover:text-[#f4f4f6]'
@@ -72,7 +86,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               type="button"
               disabled={disabled}
               onClick={() => updateSetting('mode', 'manual')}
-              className={`min-h-[38px] py-1.5 px-3 text-xs font-semibold rounded-md transition-all ${
+              className={`min-h-[42px] py-2 px-3 text-xs font-semibold rounded-md transition-all ${
                 settings.mode === 'manual'
                   ? 'bg-white dark:bg-[#18191c] text-[#111214] dark:text-[#f4f4f6] shadow-xs border border-[#e4e4e1] dark:border-[#282a2e]'
                   : 'text-[#585a5e] dark:text-[#96989e] hover:text-[#111214] dark:hover:text-[#f4f4f6]'
@@ -120,12 +134,12 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               </select>
             </div>
 
-            {/* Presets with accessible tap targets */}
+            {/* Presets with accessible tap targets (>= 40px touch affordance) */}
             <div className="space-y-1.5 pt-1">
               <span className="text-[11px] font-mono text-[#8a8d94] dark:text-[#63656c] block">
                 Preset cepat:
               </span>
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 {targetSizePresets.map((preset) => {
                   const isActive =
                     settings.targetSizeValue === preset.val && settings.targetSizeUnit === preset.unit;
@@ -141,7 +155,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                           targetSizeUnit: preset.unit,
                         });
                       }}
-                      className={`min-h-[34px] px-2.5 py-1 text-xs font-mono rounded-md transition-colors ${
+                      className={`min-h-[40px] px-3 py-2 text-xs font-mono rounded-md transition-colors ${
                         isActive
                           ? 'bg-[#111214] text-white dark:bg-white dark:text-[#111214] font-semibold'
                           : 'border border-[#e4e4e1] dark:border-[#282a2e] bg-white dark:bg-[#18191c] text-[#585a5e] dark:text-[#96989e] hover:border-[#111214] dark:hover:border-white'
@@ -289,14 +303,14 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                     <span className="text-xs font-mono text-[#585a5e] dark:text-[#96989e]">px</span>
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {widthPresets.map((w) => (
                       <button
                         key={w}
                         type="button"
                         disabled={disabled}
                         onClick={() => updateSetting('maxWidth', w)}
-                        className={`min-h-[30px] px-2.5 py-1 text-[11px] font-mono rounded border transition-colors ${
+                        className={`min-h-[38px] px-3 py-1.5 text-xs font-mono rounded-md border transition-colors ${
                           settings.maxWidth === w
                             ? 'bg-[#111214] text-white dark:bg-white dark:text-[#111214] border-transparent font-semibold'
                             : 'border-[#e4e4e1] dark:border-[#282a2e] bg-white dark:bg-[#18191c] text-[#585a5e] dark:text-[#96989e]'
@@ -352,6 +366,68 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             </div>
           </div>
         </details>
+
+        {/* Action Panel or Empty-State Guidance (Sticky Sidebar Integration) */}
+        <div className="pt-3 border-t border-[#e4e4e1] dark:border-[#282a2e]">
+          {fileCount === 0 ? (
+            <div className="p-3.5 rounded-lg border border-dashed border-[#e4e4e1] dark:border-[#282a2e] bg-[#f9f9f8] dark:bg-[#101113]/40 text-center space-y-1.5">
+              <span className="text-xs font-semibold text-[#111214] dark:text-[#f4f4f6] block">
+                Siap Mengompresi
+              </span>
+              <p className="text-[11px] text-[#585a5e] dark:text-[#96989e] leading-relaxed">
+                Tarik gambar ke area antrean atau tempel via{' '}
+                <kbd className="px-1 py-0.5 font-mono text-[10px] rounded bg-[#f2f2f0] dark:bg-[#202124] border border-[#e4e4e1] dark:border-[#282a2e] text-[#111214] dark:text-[#f4f4f6]">
+                  Ctrl+V
+                </kbd>{' '}
+                untuk mulai memproses.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {isProcessing ? (
+                <button
+                  type="button"
+                  onClick={onCancelCompress}
+                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400 text-xs font-semibold hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors"
+                >
+                  <IconX size={16} strokeWidth={2.5} />
+                  <span>Batalkan Proses</span>
+                </button>
+              ) : hasFinishedItems ? (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={onDownloadZip}
+                    className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#0052ff] dark:bg-[#3b82f6] text-white text-xs font-bold hover:opacity-95 transition-opacity shadow-xs"
+                  >
+                    <IconDownload size={15} />
+                    <span>Unduh ZIP</span>
+                  </button>
+                  {canStart && (
+                    <button
+                      type="button"
+                      onClick={onStartCompress}
+                      className="min-h-[44px] px-3.5 py-2.5 rounded-lg border border-[#e4e4e1] dark:border-[#282a2e] bg-white dark:bg-[#18191c] text-[#111214] dark:text-[#f4f4f6] text-xs font-semibold hover:bg-[#f2f2f0] dark:hover:bg-[#202124] transition-colors"
+                      title="Kompres ulang antrean"
+                    >
+                      <IconRotateCcw size={14} />
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={!canStart}
+                  onClick={onStartCompress}
+                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-bold bg-[#111214] text-white dark:bg-white dark:text-[#111214] hover:opacity-90 transition-opacity shadow-xs"
+                >
+                  <IconPlay size={15} />
+                  <span>Mulai Kompresi ({fileCount} File)</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -127,6 +127,8 @@ KempiZzz dibangun mengikuti standar guardrail desain **[Anti-Slop](https://githu
 Dokumentasi lengkap desain dan laporan audit dapat dibaca pada:
 - [DESIGN.md](./DESIGN.md) - Panduan Design System & Tokens
 - [anti-slop/audit-001-2026-11-16.md](./anti-slop/audit-001-2026-11-16.md) - Laporan Audit Kepatuhan Anti-Slop
+- [ui-audit/audit-tommygeoco-2026-11-26.md](./ui-audit/audit-tommygeoco-2026-11-26.md) - Laporan Audit UI/UX tommygeoco/ui-audit (Making UX Decisions)
+- [security/pentest-audit-2026-11-16.md](./security/pentest-audit-2026-11-16.md) - Laporan Audit Keamanan Pentest (OWASP Top 10)
 
 ---
 
@@ -258,6 +260,8 @@ npm test
 KempiZzz/
 ├── anti-slop/                     # Dokumen audit Anti-Slop dan kepatuhan UI
 │   └── audit-001-2026-11-16.md    # Laporan audit desain Swiss Minimalist & Anti-Slop
+├── ui-audit/                      # Dokumen audit UI/UX tommygeoco/ui-audit
+│   └── audit-tommygeoco-2026-11-26.md # Laporan audit Making UX Decisions (Pilar & Taruhan Makro)
 ├── security/                      # Dokumen audit keamanan & assessment penetrasi
 │   └── pentest-audit-2026-11-16.md# Laporan whitebox penetration testing (OWASP Top 10)
 ├── tests/                         # Automated test suite (Node test runner)

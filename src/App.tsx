@@ -478,6 +478,13 @@ export default function App() {
               onChange={setSettings}
               hasPngFiles={hasPngFiles}
               disabled={isProcessing}
+              fileCount={items.length}
+              isProcessing={isProcessing}
+              hasFinishedItems={hasFinishedItems}
+              canStart={canStart}
+              onStartCompress={handleStartCompress}
+              onCancelCompress={handleCancelCompress}
+              onDownloadZip={handleDownloadZip}
             />
           </aside>
         </div>
