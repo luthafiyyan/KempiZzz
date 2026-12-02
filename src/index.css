@@ -1,0 +1,162 @@
+/*
+  Tailwind CSS v4 with custom theme variables
+  Inspired by Agile Task Management Dashboard from Dribbble
+*/
+
+/* CSS Variables - Updated Theme Palette */
+:root {
+  --background: 0 0% 98%;           /* Light mode: #FAFAF9 */
+  --foreground: 222 40% 15%;        /* Dark text: #18181B */
+  
+  --card: 0 0% 100%;                /* #FFFFFF */
+  --popover: 0 0% 100%;             /* #FFFFFF */
+  
+  --primary: 216 85.5% 45%;         /* #3B82F6 - Primary brand blue */
+  --primary-foreground: 0 0% 100%; /* #FFFFFF - On primary */
+  
+  --secondary: 142 70.6% 51%;       /* #86EF7D - Green accent */
+  --secondary-foreground: 222 40% 15%; /* #18181B - On secondary */
+  
+  --muted: 210 30% 70%;             /* #6B7280 - Muted text */
+  --muted-foreground: 210 30% 50%;  /* #9CA3AF - Secondary text */
+  
+  --accent: 16 85% 60%;             /* #F97316 - Orange highlight */
+  
+  --border: 210 20% 80%;            /* #D1D5DB - Dividers */
+  --input: 210 30% 90%;             /* #F3F4F6 - Input backgrounds */
+  --ring: 216 85.5% 45%;            /* #3B82F6 - Focus ring */
+  
+  --radius: 0.5rem;
+}
+
+/* Dark mode */
+.dark {
+  --background: 222 40% 15%;        /* Dark mode: #18181B */
+  --foreground: 0 0% 100%;          /* Light text: #FFFFFF */
+  
+  --card: 222 40% 15%;              /* #1F2937 */
+  --popover: 222 40% 15%;           /* #1F2937 */
+  
+  --primary: 216 85.5% 55%;         /* Slightly lighter blue */
+  --primary-foreground: 0 0% 100%; /* #FFFFFF */
+  
+  --secondary: 142 70.6% 55%;       /* Slightly lighter green */
+  --secondary-foreground: 222 40% 15%; /* #FFFFFF */
+  
+  --muted: 210 30% 40%;             /* Muted text for dark */
+  --muted-foreground: 210 30% 60%;  /* #9CA3AF */
+  
+  --accent: 16 85% 65%;             /* #F97316 */
+  
+  --border: 210 20% 30%;            /* #4B5563 */
+  --input: 210 30% 20%;             /* #1F2937 */
+  --ring: 216 85.5% 55%;            /* #60A5FA */
+}
+
+/* Base styles using CSS variables */
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+/* Card components */
+.card {
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+}
+
+/* Buttons */
+.btn-primary {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-weight: 500;
+}
+
+.btn-primary:hover {
+  background-color: hsl(216 85.5% 50%); /* Slightly darker on hover */
+}
+
+.btn-secondary {
+  background-color: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+}
+
+.btn-accent {
+  background-color: hsl(var(--accent));
+  color: hsl(var(--foreground));
+}
+
+/* Text colors */
+.text-primary {
+  color: hsl(var(--primary));
+}
+
+.text-secondary {
+  color: hsl(var(--secondary));
+}
+
+.text-muted {
+  color: hsl(var(--muted));
+}
+
+.text-accent {
+  color: hsl(var(--accent));
+}
+
+/* Background utilities */
+.bg-primary {
+  background-color: hsl(var(--primary));
+}
+
+.bg-secondary {
+  background-color: hsl(var(--secondary));
+}
+
+.bg-muted {
+  background-color: hsl(var(--muted));
+}
+
+/* Border utilities */
+.border-primary {
+  border-color: hsl(var(--primary));
+}
+
+.border-secondary {
+  border-color: hsl(var(--secondary));
+}
+
+.border-muted {
+  border-color: hsl(var(--muted));
+}
+
+/* Focus states */
+.focus-visible:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Skip link for keyboard navigation */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 0;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  padding: 8px;
+  z-index: 100;
+  transition: top 0.3s;
+}
+
+.skip-link:focus {
+  top: 0;
+}
