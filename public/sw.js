@@ -4,16 +4,11 @@
  */
 
 const CACHE_NAME = "kempi-zzz-v1";
-const PRECACHE_URLS = [
-  "/",
-  "/src/index.css",
-  "/src/main.tsx",
-];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(PRECACHE_URLS);
+      return cache.addAll(["/"]);
     })
   );
   self.skipWaiting();
