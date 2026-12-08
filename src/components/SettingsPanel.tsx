@@ -9,6 +9,7 @@ interface SettingsPanelProps {
   disabled?: boolean;
   fileCount?: number;
   isProcessing?: boolean;
+  isZipping?: boolean;
   hasFinishedItems?: boolean;
   canStart?: boolean;
   onStartCompress?: () => void;
@@ -23,6 +24,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   disabled = false,
   fileCount = 0,
   isProcessing = false,
+  isZipping = false,
   hasFinishedItems = false,
   canStart = false,
   onStartCompress,
@@ -397,11 +399,12 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
+                    disabled={isZipping}
                     onClick={onDownloadZip}
-                    className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#0052ff] dark:bg-[#3b82f6] text-white text-xs font-bold hover:opacity-95 transition-opacity shadow-xs"
+                    className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#0052ff] dark:bg-[#3b82f6] text-white text-xs font-bold hover:opacity-95 transition-opacity shadow-xs disabled:opacity-50"
                   >
                     <IconDownload size={15} />
-                    <span>Unduh ZIP</span>
+                    <span>{isZipping ? 'Menyiapkan ZIP...' : 'Unduh ZIP'}</span>
                   </button>
                   {canStart && (
                     <button

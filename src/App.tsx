@@ -427,7 +427,6 @@ export default function App() {
       <Header
         darkMode={darkMode}
         onToggleDarkMode={handleToggleDarkMode}
-        isProcessing={isProcessing}
       />
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
@@ -480,6 +479,7 @@ export default function App() {
               disabled={isProcessing}
               fileCount={items.length}
               isProcessing={isProcessing}
+              isZipping={isZipping}
               hasFinishedItems={hasFinishedItems}
               canStart={canStart}
               onStartCompress={handleStartCompress}

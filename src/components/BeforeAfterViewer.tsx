@@ -14,6 +14,11 @@ export const BeforeAfterViewer: React.FC<BeforeAfterViewerProps> = ({ item, onCl
   const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Reset slider to center when opening a different image
+  useEffect(() => {
+    setSliderPosition(50);
+  }, [item?.id]);
+
   // Close on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -74,6 +79,9 @@ export const BeforeAfterViewer: React.FC<BeforeAfterViewerProps> = ({ item, onCl
       role="dialog"
       aria-modal="true"
       aria-labelledby="before-after-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm"
     >
       <div className="relative w-full max-w-4xl bg-white dark:bg-[#18191c] rounded-xl shadow-2xl overflow-hidden border border-[#e4e4e1] dark:border-[#282a2e] flex flex-col max-h-[92dvh]">

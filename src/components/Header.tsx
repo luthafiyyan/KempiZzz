@@ -5,7 +5,6 @@ import { IconSun, IconMoon } from './Icons';
 interface HeaderProps {
   darkMode: boolean;
   onToggleDarkMode: () => void;
-  isProcessing?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({

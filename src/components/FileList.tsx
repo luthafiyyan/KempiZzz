@@ -20,7 +20,7 @@ export const FileList: React.FC<FileListProps> = ({
   isProcessingBatch,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'completed' | 'pending' | 'optimal'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'completed'>('all');
 
   const filteredItems = items.filter((item) => {
     const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
@@ -28,12 +28,6 @@ export const FileList: React.FC<FileListProps> = ({
 
     if (statusFilter === 'completed') {
       return item.status === 'completed' || item.status === 'target_not_reached';
-    }
-    if (statusFilter === 'optimal') {
-      return item.status === 'optimal';
-    }
-    if (statusFilter === 'pending') {
-      return item.status === 'idle' || item.status === 'processing';
     }
     return true;
   });
@@ -126,9 +120,11 @@ export const FileList: React.FC<FileListProps> = ({
           />
         ))}
 
-        {filteredItems.length === 0 && searchQuery && (
+        {filteredItems.length === 0 && (
           <div className="text-center py-10 text-xs font-mono text-[#585a5e] dark:text-[#96989e] bg-[#f9f9f8] dark:bg-[#101113]/50 rounded-lg border border-dashed border-[#e4e4e1] dark:border-[#282a2e]">
-            Tidak ada file yang cocok dengan &quot;{searchQuery}&quot;
+            {searchQuery
+              ? `Tidak ada file yang cocok dengan "${searchQuery}"`
+              : 'Belum ada file yang selesai dikompresi'}
           </div>
         )}
       </div>
