@@ -39,6 +39,7 @@ type Action =
       compressedMimeType: string;
     }
   | { type: 'FAIL_ITEM'; id: string; error: string }
+  | { type: 'RETRY_ITEM'; id: string }
   | { type: 'REMOVE_ITEM'; id: string }
   | { type: 'REQUEUE_ALL' }
   | { type: 'CLEAR_ALL' }
@@ -136,6 +137,27 @@ function reducer(state: CompressorState, action: Action): CompressorState {
         ),
       };
 
+    case 'RETRY_ITEM':
+      return {
+        ...state,
+        items: state.items.map((item) =>
+          item.id === action.id
+            ? {
+                ...item,
+                status: 'queued',
+                progress: 0,
+                compressedBlob: null,
+                compressedSize: null,
+                compressedUrl: null,
+                compressedDimensions: null,
+                compressedMimeType: null,
+                error: undefined,
+              }
+            : item
+        ),
+        queueTick: state.queueTick + 1,
+      };
+
     case 'REMOVE_ITEM': {
       const nextItems = state.items.filter((item) => item.id !== action.id);
       const stillSelected = nextItems.some(
@@ -219,8 +241,10 @@ interface CompressorContextValue {
   selectedCompareId: string | null;
   settings: CompressionSettings;
   updateSettings: (patch: Partial<CompressionSettings>) => void;
+  resetSettings: () => void;
   addFiles: (files: FileList | File[]) => void;
   cancelPhoto: (id: string) => void;
+  retryPhoto: (id: string) => void;
   removePhoto: (id: string) => void;
   clearAll: () => void;
   selectCompare: (id: string) => void;
@@ -231,7 +255,7 @@ const CompressorContext = createContext<CompressorContextValue | null>(null);
 
 export const CompressorProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, dispatch] = useReducer(reducer, initialState);
-  const { settings, updateSettings } = useSettings();
+  const { settings, updateSettings, resetSettings } = useSettings();
   const { createUrl, revokeUrl, revokeAll } = useObjectUrls();
 
   const controllersRef = useRef<Map<string, AbortController>>(new Map());
@@ -283,7 +307,9 @@ export const CompressorProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           return;
         }
 
-        const isOptimal = compressedFile.size >= item.originalSize * 0.95;
+        const isOptimal =
+          targetMime === item.mimeType && compressedFile.size >= item.originalSize * 0.95;
+
         if (isOptimal) {
           const optimalUrl = createUrl(item.file);
           dispatch({
@@ -430,6 +456,17 @@ export const CompressorProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
   }, []);
 
+  const retryPhoto = useCallback(
+    (id: string) => {
+      const target = itemsRef.current.find((item) => item.id === id);
+      if (target?.compressedUrl) {
+        revokeUrl(target.compressedUrl);
+      }
+      dispatch({ type: 'RETRY_ITEM', id });
+    },
+    [revokeUrl]
+  );
+
   const removePhoto = useCallback(
     (id: string) => {
       const controller = controllersRef.current.get(id);
@@ -475,8 +512,10 @@ export const CompressorProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         selectedCompareId: state.selectedCompareId,
         settings,
         updateSettings,
+        resetSettings,
         addFiles,
         cancelPhoto,
+        retryPhoto,
         removePhoto,
         clearAll,
         selectCompare,

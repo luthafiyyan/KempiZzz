@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { DEFAULT_SETTINGS } from '../hooks/useSettings';
 import type { CompressionSettings, MaxWidthOption, OutputFormat } from '../types';
 import { Segmented, type SegmentedOption } from './Segmented';
 
 interface SettingsPanelProps {
   settings: CompressionSettings;
   onUpdate: (patch: Partial<CompressionSettings>) => void;
+  onReset: () => void;
   hasPngInSameFormat: boolean;
 }
 
@@ -25,34 +27,64 @@ const FORMAT_OPTIONS: SegmentedOption<OutputFormat>[] = [
 export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   settings,
   onUpdate,
+  onReset,
   hasPngInSameFormat,
 }) => {
+  const [targetInput, setTargetInput] = useState<string>(
+    settings.targetSizeKB !== null ? String(settings.targetSizeKB) : ''
+  );
+
+  useEffect(() => {
+    setTargetInput(settings.targetSizeKB !== null ? String(settings.targetSizeKB) : '');
+  }, [settings.targetSizeKB]);
+
+  const isDefault =
+    settings.quality === DEFAULT_SETTINGS.quality &&
+    settings.maxWidth === DEFAULT_SETTINGS.maxWidth &&
+    settings.format === DEFAULT_SETTINGS.format &&
+    settings.targetSizeKB === DEFAULT_SETTINGS.targetSizeKB;
+
+  const qualityPercent = ((settings.quality - 10) / 90) * 100;
+
   const handleTargetChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value.trim();
-    if (raw === '') {
+    const raw = e.target.value;
+    setTargetInput(raw);
+    const trimmed = raw.trim();
+    if (trimmed === '') {
       onUpdate({ targetSizeKB: null });
       return;
     }
-    const parsed = Number(raw);
+    const parsed = Number(trimmed);
     if (Number.isFinite(parsed) && parsed > 0) {
       onUpdate({ targetSizeKB: Math.round(parsed) });
     }
   };
 
   return (
-    <aside className="border border-ink bg-surface">
-      <div className="border-b border-line-soft bg-head-bg px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider text-muted">
-        02 — PENGATURAN
+    <aside
+      aria-label="Pengaturan Kompresi"
+      className="rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+    >
+      <div className="flex items-center justify-between border-b border-border px-5 py-4">
+        <h2 className="text-sm font-semibold text-ink">Pengaturan Kompresi</h2>
+        <button
+          type="button"
+          onClick={onReset}
+          disabled={isDefault}
+          className="text-xs font-medium text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap shrink-0"
+        >
+          Reset
+        </button>
       </div>
 
-      <div className="space-y-5 p-4">
+      <div className="divide-y divide-border px-5">
         {/* Kualitas */}
-        <div>
-          <div className="mb-2 flex items-center justify-between">
-            <label htmlFor="quality-slider" className="text-sm font-semibold text-ink">
-              Kualitas
+        <div className="py-4">
+          <div className="mb-2.5 flex items-center justify-between">
+            <label htmlFor="quality-slider" className="text-xs font-semibold text-ink">
+              Kualitas gambar
             </label>
-            <span className="font-mono text-sm font-semibold tabular-nums text-ink">
+            <span className="font-mono text-xs font-semibold tabular-nums text-accent">
               {settings.quality}%
             </span>
           </div>
@@ -64,19 +96,31 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             step={1}
             value={settings.quality}
             onChange={(e) => onUpdate({ quality: Number(e.target.value) })}
-            className="kempi-slider"
+            className="studio-slider"
+            style={{
+              background: `linear-gradient(to right, #2563EB 0%, #2563EB ${qualityPercent}%, #E2E8F0 ${qualityPercent}%, #E2E8F0 100%)`,
+            }}
           />
-          <div className="mt-1.5 flex justify-between font-mono text-[11px] text-muted">
-            <span>Lebih kecil</span>
-            <span>Lebih tajam</span>
+          <div className="mt-2 flex justify-between text-[11px] text-muted">
+            <span>Ukuran kecil</span>
+            <span>Detail tajam</span>
           </div>
+          {settings.targetSizeKB !== null && (
+            <p className="mt-2 text-[11px] text-muted">
+              Target ukuran aktif: kualitas disesuaikan otomatis agar mendekati{' '}
+              <span className="font-mono font-medium text-ink">{settings.targetSizeKB} KB</span>.
+            </p>
+          )}
         </div>
 
-        <hr className="border-line-soft" />
-
         {/* Lebar maksimal */}
-        <div>
-          <p className="mb-2 text-sm font-semibold text-ink">Lebar maksimal</p>
+        <div className="py-4">
+          <div className="mb-2.5 flex items-center justify-between">
+            <p className="text-xs font-semibold text-ink">Lebar maksimal</p>
+            <span className="font-mono text-[11px] text-muted">
+              {settings.maxWidth === 'original' ? 'Asli' : `${settings.maxWidth} px`}
+            </span>
+          </div>
           <Segmented
             ariaLabel="Lebar maksimal sisi terpanjang"
             options={MAX_WIDTH_OPTIONS}
@@ -85,11 +129,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           />
         </div>
 
-        <hr className="border-line-soft" />
-
         {/* Format hasil */}
-        <div>
-          <p className="mb-2 text-sm font-semibold text-ink">Format hasil</p>
+        <div className="py-4">
+          <p className="mb-2.5 text-xs font-semibold text-ink">Format keluaran</p>
           <Segmented
             ariaLabel="Format hasil kompresi"
             options={FORMAT_OPTIONS}
@@ -97,34 +139,77 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             onChange={(format) => onUpdate({ format })}
           />
           {hasPngInSameFormat && (
-            <p className="mt-2 font-mono text-[11px] text-accent-text">
-              PNG sulit dikecilkan. Coba format WebP.
-            </p>
+            <div className="mt-3 flex items-start justify-between gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              <div className="flex items-start gap-2">
+                <svg
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 8v5M12 16.5h.01" strokeLinecap="round" />
+                </svg>
+                <span className="leading-snug">
+                  File PNG umumnya sulit dikompres tanpa ubah format.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onUpdate({ format: 'image/webp' })}
+                className="font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-950 whitespace-nowrap shrink-0"
+              >
+                Pakai WebP
+              </button>
+            </div>
           )}
         </div>
 
-        <hr className="border-line-soft" />
-
         {/* Target ukuran */}
-        <div>
-          <label htmlFor="target-size-input" className="mb-1.5 block text-sm font-semibold text-ink">
-            Target ukuran <span className="font-normal text-muted">(opsional, KB)</span>
-          </label>
-          <input
-            id="target-size-input"
-            type="number"
-            min={1}
-            step={10}
-            placeholder="Kosong = ikut slider kualitas"
-            value={settings.targetSizeKB ?? ''}
-            onChange={handleTargetChange}
-            className="w-full border border-line-soft bg-paper px-3 py-1.5 font-mono text-xs text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none"
-          />
+        <div className="py-4">
+          <div className="mb-1.5 flex items-center justify-between">
+            <label htmlFor="target-size-input" className="text-xs font-semibold text-ink">
+              Batas ukuran target
+            </label>
+            <span className="text-[11px] text-muted">Opsional (KB)</span>
+          </div>
+          <div className="relative flex items-center">
+            <input
+              id="target-size-input"
+              type="number"
+              min={1}
+              step={10}
+              placeholder="Contoh: 250"
+              value={targetInput}
+              onChange={handleTargetChange}
+              className="w-full rounded-lg border border-border bg-canvas px-3 py-2 pr-14 font-mono text-xs text-ink placeholder:font-sans placeholder:text-muted/70 focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
+            />
+            {targetInput !== '' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setTargetInput('');
+                  onUpdate({ targetSizeKB: null });
+                }}
+                aria-label="Hapus target ukuran"
+                className="absolute right-2 rounded px-1.5 py-0.5 text-[11px] font-medium text-muted hover:bg-subtle hover:text-ink"
+              >
+                Hapus
+              </button>
+            )}
+          </div>
+          <p className="mt-1.5 text-[11px] text-muted">
+            Kosongkan untuk mengikuti slider kualitas.
+          </p>
         </div>
       </div>
 
-      <div className="border-t border-line-soft px-4 py-2.5 font-mono text-[11px] text-muted">
-        Ubah pengaturan: semua foto diproses ulang.
+      <div className="border-t border-border bg-canvas/60 px-5 py-3 rounded-b-2xl">
+        <p className="text-[11px] text-muted">
+          Perubahan pengaturan otomatis memproses ulang antrian foto.
+        </p>
       </div>
     </aside>
   );

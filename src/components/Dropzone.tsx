@@ -17,6 +17,7 @@ export const Dropzone: React.FC<DropzoneProps> = ({ onFilesSelected }) => {
   const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
+    if (e.currentTarget.contains(e.relatedTarget as Node)) return;
     setIsDragging(false);
   };
 
@@ -41,34 +42,58 @@ export const Dropzone: React.FC<DropzoneProps> = ({ onFilesSelected }) => {
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`border border-ink transition-colors ${
-        isDragging ? 'bg-head-bg' : 'bg-surface'
+      className={`rounded-2xl border bg-surface p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-150 ${
+        isDragging ? 'border-accent bg-accent-soft/40' : 'border-border'
       }`}
     >
-      <div className="border-b border-line-soft bg-head-bg px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-muted">
-        01 — INPUT FOTO
-      </div>
-
-      <div className="flex flex-col items-center justify-center px-6 py-14 text-center sm:py-20">
-        <div className="mb-4 flex h-12 w-12 items-center justify-center border border-ink bg-paper">
+      <div
+        onClick={() => inputRef.current?.click()}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-14 text-center transition-colors duration-150 sm:py-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          isDragging
+            ? 'border-accent bg-accent-soft/60'
+            : 'border-border bg-canvas/50 hover:border-slate-300 hover:bg-subtle/60'
+        }`}
+      >
+        <div
+          className={`mb-5 flex h-14 w-14 items-center justify-center rounded-xl border transition-colors ${
+            isDragging
+              ? 'border-accent/30 bg-accent text-white'
+              : 'border-border bg-surface text-accent shadow-sm'
+          }`}
+        >
           <svg
-            className="h-5 w-5 text-ink"
+            className="h-6 w-6"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.75"
+            strokeWidth="1.8"
             aria-hidden="true"
           >
-            <path d="M12 16V4m0 0-4 4m4-4 4 4" strokeLinecap="square" />
-            <path d="M4 17v3h16v-3" strokeLinecap="square" />
+            <path
+              d="M4 16.5v1.75A2.75 2.75 0 0 0 6.75 21h10.5A2.75 2.75 0 0 0 20 18.25V16.5"
+              strokeLinecap="round"
+            />
+            <path d="M12 15V4m0 0-4 4m4-4 4 4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
 
-        <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
-          Tarik &amp; lepas foto di sini
-        </h1>
-        <p className="mt-1.5 max-w-md text-sm text-muted">
-          Kompres banyak foto sekaligus langsung di browser Anda. Tanpa upload ke server, tanpa akun.
+        <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl [text-wrap:balance]">
+          {isDragging ? 'Lepaskan foto untuk mulai mengompres' : 'Tarik dan jatuhkan foto di sini'}
+        </h2>
+        <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
+          Pilih banyak foto sekaligus untuk dikompres otomatis di perangkat Anda, atau tekan{' '}
+          <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink">
+            Ctrl+V
+          </kbd>{' '}
+          untuk menempel gambar.
         </p>
 
         <input
@@ -81,31 +106,16 @@ export const Dropzone: React.FC<DropzoneProps> = ({ onFilesSelected }) => {
           aria-label="Pilih foto dari perangkat"
         />
 
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="mt-6 border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-surface transition-colors hover:bg-ink/90"
-        >
+        <span className="mt-6 inline-flex items-center gap-2 rounded-lg bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0">
           Pilih dari perangkat
-        </button>
+        </span>
 
-        <div className="mt-8 grid w-full max-w-lg grid-cols-1 gap-3 border-t border-line-soft pt-5 text-left sm:grid-cols-2">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
-              Format &amp; Batas
-            </p>
-            <p className="mt-0.5 text-xs font-medium text-ink">
-              JPG, PNG, WebP · Maks. 30 MB per foto
-            </p>
-          </div>
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
-              Privasi EXIF
-            </p>
-            <p className="mt-0.5 text-xs font-medium text-ink">
-              Metadata EXIF (GPS, kamera) otomatis hilang
-            </p>
-          </div>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted">
+          <span>JPG, PNG, WebP</span>
+          <span aria-hidden="true">·</span>
+          <span>Maks. 30 MB per foto</span>
+          <span aria-hidden="true">·</span>
+          <span>EXIF otomatis dihapus</span>
         </div>
       </div>
     </div>

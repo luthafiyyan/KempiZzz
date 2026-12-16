@@ -20,7 +20,8 @@ export function Segmented<T extends string | number>({
     <div
       role="group"
       aria-label={ariaLabel}
-      className="flex flex-wrap gap-1.5"
+      className="grid gap-1 rounded-lg bg-subtle p-1"
+      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -30,10 +31,10 @@ export function Segmented<T extends string | number>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.value)}
-            className={`border px-2.5 py-1.5 font-mono text-xs transition-colors ${
+            className={`rounded-md px-2 py-1.5 text-center text-xs transition-all duration-150 whitespace-nowrap truncate focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
               active
-                ? 'border-ink bg-ink font-semibold text-surface'
-                : 'border-line-soft bg-surface text-ink hover:border-ink'
+                ? 'bg-surface font-semibold text-ink shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
+                : 'font-medium text-muted hover:text-ink'
             }`}
           >
             {option.label}

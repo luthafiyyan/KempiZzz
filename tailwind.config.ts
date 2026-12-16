@@ -5,15 +5,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: '#EFEBE2',
-        surface: '#F8F6F0',
-        ink: '#17150F',
-        muted: '#5E5A4F',
-        'line-soft': '#D5CFC0',
-        'head-bg': '#E9E4D8',
-        'bar-neutral': '#BDB6A5',
-        accent: '#FF5A2B',
-        'accent-text': '#C2310D',
+        canvas: '#F8FAFC',
+        surface: '#FFFFFF',
+        subtle: '#F1F5F9',
+        ink: '#0F172A',
+        muted: '#64748B',
+        border: '#E2E8F0',
+        accent: '#2563EB',
+        'accent-hover': '#1D4ED8',
+        'accent-soft': '#EFF6FF',
+        success: '#059669',
+        'success-soft': '#ECFDF5',
+        warning: '#D97706',
+        danger: '#DC2626',
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],

@@ -6,23 +6,40 @@ export interface FileValidationResult {
   errors: string[];
 }
 
+function normalizeMime(file: File): string | null {
+  if (file.type === 'image/jpg') return 'image/jpeg';
+  if (ACCEPTED_MIME_TYPES.includes(file.type as (typeof ACCEPTED_MIME_TYPES)[number])) {
+    return file.type;
+  }
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.webp')) return 'image/webp';
+  return null;
+}
+
 export function validateFiles(fileList: FileList | File[]): FileValidationResult {
   const valid: File[] = [];
   const errors: string[] = [];
 
   const files = Array.from(fileList);
   for (const file of files) {
-    if (!ACCEPTED_MIME_TYPES.includes(file.type as (typeof ACCEPTED_MIME_TYPES)[number])) {
-      errors.push(`${file.name} tidak didukung. Pakai JPG, PNG, atau WebP.`);
+    const normalized = normalizeMime(file);
+    if (!normalized) {
+      errors.push(`${file.name} tidak didukung. Gunakan JPG, PNG, atau WebP.`);
       continue;
     }
 
     if (file.size > MAX_FILE_SIZE_BYTES) {
-      errors.push(`${file.name} terlalu besar. Maksimal 30 MB.`);
+      errors.push(`${file.name} melebihi batas ukuran 30 MB.`);
       continue;
     }
 
-    valid.push(file);
+    if (file.type !== normalized) {
+      valid.push(new File([file], file.name, { type: normalized, lastModified: file.lastModified }));
+    } else {
+      valid.push(file);
+    }
   }
 
   return { valid, errors };

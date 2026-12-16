@@ -58,5 +58,9 @@ export function useSettings() {
     setSettings((prev) => ({ ...prev, ...patch }));
   }, []);
 
-  return { settings, updateSettings };
+  const resetSettings = useCallback(() => {
+    setSettings(DEFAULT_SETTINGS);
+  }, []);
+
+  return { settings, updateSettings, resetSettings };
 }

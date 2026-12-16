@@ -1,8 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActionBar } from './components/ActionBar';
 import { CompareSlider } from './components/CompareSlider';
 import { Dropzone } from './components/Dropzone';
 import { Header } from './components/Header';
+import { InfoSections } from './components/InfoSections';
 import { ResultCard } from './components/ResultCard';
 import { ResultSummary } from './components/ResultSummary';
 import { ResultTable } from './components/ResultTable';
@@ -18,15 +19,17 @@ const AppContent: React.FC = () => {
     selectedCompareId,
     settings,
     updateSettings,
+    resetSettings,
     addFiles,
     cancelPhoto,
+    retryPhoto,
     removePhoto,
     clearAll,
     selectCompare,
     dismissErrors,
   } = useCompressor();
 
-  const addMoreInputRef = useRef<HTMLInputElement | null>(null);
+  const filePickerRef = useRef<HTMLInputElement | null>(null);
   const [isDraggingPage, setIsDraggingPage] = useState(false);
 
   const hasPngInSameFormat =
@@ -44,6 +47,25 @@ const AppContent: React.FC = () => {
     ) ??
     null;
 
+  // Support pasting images directly from clipboard (Ctrl+V / Cmd+V)
+  useEffect(() => {
+    const handlePaste = (e: ClipboardEvent) => {
+      if (!e.clipboardData) return;
+      const pastedFiles: File[] = [];
+      for (const item of Array.from(e.clipboardData.items)) {
+        if (item.kind === 'file' && item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) pastedFiles.push(file);
+        }
+      }
+      if (pastedFiles.length > 0) {
+        addFiles(pastedFiles);
+      }
+    };
+    window.addEventListener('paste', handlePaste);
+    return () => window.removeEventListener('paste', handlePaste);
+  }, [addFiles]);
+
   const handleDownloadSingle = (item: PhotoItem) => {
     if (!item.compressedUrl) return;
     const mime = item.compressedMimeType || item.mimeType;
@@ -56,8 +78,13 @@ const AppContent: React.FC = () => {
     document.body.removeChild(a);
   };
 
+  const handleOpenPicker = () => {
+    filePickerRef.current?.click();
+  };
+
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     if (items.length === 0) return;
+    if (!e.dataTransfer.types.includes('Files')) return;
     e.preventDefault();
     if (!isDraggingPage) setIsDraggingPage(true);
   };
@@ -79,100 +106,108 @@ const AppContent: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen bg-paper text-ink"
+      className="min-h-screen bg-canvas text-ink"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <Header />
+      <Header onPickFiles={handleOpenPicker} />
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px] lg:items-start">
-          {/* Kolom kiri: Input / Hasil */}
+      <input
+        ref={filePickerRef}
+        type="file"
+        multiple
+        accept="image/jpeg,image/png,image/webp"
+        onChange={(e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            addFiles(e.target.files);
+            e.target.value = '';
+          }
+        }}
+        className="sr-only"
+        aria-label="Pilih foto dari perangkat"
+      />
+
+      {/* Full-page drop overlay when batch is already active */}
+      {isDraggingPage && items.length > 0 && (
+        <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-canvas/85 p-6 backdrop-blur-sm">
+          <div className="rounded-2xl border-2 border-dashed border-accent bg-surface px-10 py-8 text-center shadow-lg">
+            <p className="text-lg font-bold text-ink">Lepaskan untuk menambah ke antrian</p>
+            <p className="mt-1 text-sm text-muted">Foto akan otomatis dikompres dengan pengaturan saat ini</p>
+          </div>
+        </div>
+      )}
+
+      <main id="kompresor" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 scroll-mt-20">
+        {items.length === 0 && (
+          <div className="mb-8 max-w-2xl">
+            <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl [text-wrap:balance]">
+              Kompres foto massal, langsung di browser Anda
+            </h1>
+            <p className="mt-3 text-base leading-relaxed text-muted">
+              Perkecil ukuran JPG, PNG, dan WebP hingga jauh lebih ringan tanpa mengunggah berkas ke server dan tanpa mengurangi ketajaman visual.
+            </p>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
+          {/* Kolom Utama: Dropzone atau Workspace Hasil */}
           <div className="min-w-0 space-y-5">
-            {items.length === 0 ? (
-              <>
-                {rejectionErrors.length > 0 && (
-                  <div
-                    role="alert"
-                    className="flex items-start justify-between gap-3 border border-ink bg-surface px-4 py-3 text-xs text-accent-text"
+            {rejectionErrors.length > 0 && (
+              <div
+                role="alert"
+                className="flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-danger"
+              >
+                <ul className="space-y-1">
+                  {rejectionErrors.map((err, idx) => (
+                    <li key={idx}>{err}</li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  onClick={dismissErrors}
+                  aria-label="Tutup pesan kesalahan"
+                  className="rounded p-1 text-red-600 hover:bg-red-100"
+                >
+                  <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
                   >
-                    <ul className="space-y-1 font-mono">
-                      {rejectionErrors.map((err, idx) => (
-                        <li key={idx}>{err}</li>
-                      ))}
-                    </ul>
-                    <button
-                      type="button"
-                      onClick={dismissErrors}
-                      aria-label="Tutup pesan"
-                      className="text-muted hover:text-ink"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                )}
-                <Dropzone onFilesSelected={addFiles} />
-              </>
+                    <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
+                  </svg>
+                </button>
+              </div>
+            )}
+
+            {items.length === 0 ? (
+              <Dropzone onFilesSelected={addFiles} />
             ) : (
               <>
                 <ResultSummary items={items} />
 
+                {compareItem && (
+                  <CompareSlider
+                    key={compareItem.id}
+                    item={compareItem}
+                    onDownload={handleDownloadSingle}
+                  />
+                )}
+
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <h2 className="text-base font-bold tracking-tight text-ink">
-                      Hasil · {items.length} foto
-                    </h2>
-
-                    <input
-                      ref={addMoreInputRef}
-                      type="file"
-                      multiple
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(e) => {
-                        if (e.target.files && e.target.files.length > 0) {
-                          addFiles(e.target.files);
-                          e.target.value = '';
-                        }
-                      }}
-                      className="sr-only"
-                      aria-label="Tambah foto"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => addMoreInputRef.current?.click()}
-                      className="border border-ink bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-head-bg"
-                    >
-                      Tambah foto
-                    </button>
+                    <div>
+                      <h2 className="text-base font-bold tracking-tight text-ink">
+                        Daftar Foto ({items.length})
+                      </h2>
+                      <p className="text-xs text-muted">
+                        Klik salah satu baris untuk melihat perbandingan visual di atas.
+                      </p>
+                    </div>
                   </div>
-
-                  {rejectionErrors.length > 0 && (
-                    <div
-                      role="alert"
-                      className="flex items-start justify-between gap-3 border border-ink bg-surface px-4 py-2.5 text-xs text-accent-text"
-                    >
-                      <ul className="space-y-1 font-mono">
-                        {rejectionErrors.map((err, idx) => (
-                          <li key={idx}>{err}</li>
-                        ))}
-                      </ul>
-                      <button
-                        type="button"
-                        onClick={dismissErrors}
-                        aria-label="Tutup pesan"
-                        className="text-muted hover:text-ink"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  )}
-
-                  {isDraggingPage && (
-                    <div className="border border-dashed border-ink bg-head-bg px-4 py-3 text-center font-mono text-xs text-ink">
-                      Lepas foto untuk menambahkan ke antrian
-                    </div>
-                  )}
 
                   <ResultTable
                     items={items}
@@ -180,6 +215,7 @@ const AppContent: React.FC = () => {
                     onSelectCompare={selectCompare}
                     onDownload={handleDownloadSingle}
                     onCancel={cancelPhoto}
+                    onRetry={retryPhoto}
                     onRemove={removePhoto}
                   />
 
@@ -189,26 +225,32 @@ const AppContent: React.FC = () => {
                     onSelectCompare={selectCompare}
                     onDownload={handleDownloadSingle}
                     onCancel={cancelPhoto}
+                    onRetry={retryPhoto}
                     onRemove={removePhoto}
                   />
 
-                  <ActionBar items={items} onClearAll={clearAll} />
+                  <ActionBar
+                    items={items}
+                    onClearAll={clearAll}
+                    onAddMore={handleOpenPicker}
+                  />
                 </div>
               </>
             )}
           </div>
 
-          {/* Kolom kanan: Pengaturan & Pembanding */}
-          <div className="space-y-6">
+          {/* Kolom Samping: Pengaturan Kompresi */}
+          <div className="lg:sticky lg:top-20">
             <SettingsPanel
               settings={settings}
               onUpdate={updateSettings}
+              onReset={resetSettings}
               hasPngInSameFormat={hasPngInSameFormat}
             />
-
-            {compareItem && <CompareSlider key={compareItem.id} item={compareItem} />}
           </div>
         </div>
+
+        <InfoSections />
       </main>
     </div>
   );

@@ -1,72 +1,291 @@
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import type { PhotoItem } from '../types';
-import { formatBytes } from '../utils/formatBytes';
+import { formatBytes, formatSavedPercent } from '../utils/formatBytes';
 
 interface CompareSliderProps {
   item: PhotoItem;
+  onDownload: (item: PhotoItem) => void;
 }
 
-export const CompareSlider: React.FC<CompareSliderProps> = ({ item }) => {
+type ViewMode = 'split' | 'side';
+type BackdropMode = 'light' | 'checker' | 'dark';
+
+export const CompareSlider: React.FC<CompareSliderProps> = ({ item, onDownload }) => {
   const [position, setPosition] = useState(50);
+  const [viewMode, setViewMode] = useState<ViewMode>('split');
+  const [backdrop, setBackdrop] = useState<BackdropMode>('checker');
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const draggingRef = useRef(false);
+
+  const updateFromClientX = useCallback((clientX: number) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = ((clientX - rect.left) / rect.width) * 100;
+    setPosition(Math.min(100, Math.max(0, Math.round(ratio * 10) / 10)));
+  }, []);
 
   if (!item.compressedUrl || item.compressedSize === null) {
     return null;
   }
 
+  const backdropClass =
+    backdrop === 'checker'
+      ? 'checkerboard-bg'
+      : backdrop === 'dark'
+        ? 'bg-slate-900'
+        : 'bg-white';
+
+  const savedPercent = formatSavedPercent(item.originalSize, item.compressedSize);
+
   return (
     <section
-      aria-label="Pembanding sebelum dan sesudah"
-      className="border border-ink bg-surface"
+      aria-label="Pratinjau Perbandingan"
+      className="rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
     >
-      <div className="border-b border-line-soft bg-head-bg px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider text-muted">
-        <span className="block truncate">PEMBANDING · {item.name.toUpperCase()}</span>
+      {/* Header bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+        <div className="min-w-0">
+          <h3 className="truncate text-sm font-semibold text-ink">{item.name}</h3>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
+            <span className="font-mono tabular-nums">{formatBytes(item.originalSize)}</span>
+            <span aria-hidden="true">→</span>
+            <span className="font-mono font-semibold tabular-nums text-ink">
+              {formatBytes(item.compressedSize)}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono font-semibold tabular-nums text-success">
+              {savedPercent === '0%' ? 'Sudah optimal' : `Hemat ${savedPercent.replace('-', '')}`}
+            </span>
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {/* View mode toggle */}
+          <div className="flex items-center rounded-lg bg-subtle p-0.5 text-xs" role="group" aria-label="Mode tampilan">
+            <button
+              type="button"
+              onClick={() => setViewMode('split')}
+              className={`rounded-md px-2.5 py-1 transition-colors whitespace-nowrap ${
+                viewMode === 'split'
+                  ? 'bg-surface font-semibold text-ink shadow-sm'
+                  : 'font-medium text-muted hover:text-ink'
+              }`}
+            >
+              Geser
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('side')}
+              className={`rounded-md px-2.5 py-1 transition-colors whitespace-nowrap ${
+                viewMode === 'side'
+                  ? 'bg-surface font-semibold text-ink shadow-sm'
+                  : 'font-medium text-muted hover:text-ink'
+              }`}
+            >
+              Berdampingan
+            </button>
+          </div>
+
+          {/* Backdrop selector */}
+          <div className="flex items-center rounded-lg bg-subtle p-0.5 text-xs" role="group" aria-label="Latar pratinjau">
+            <button
+              type="button"
+              onClick={() => setBackdrop('light')}
+              title="Latar putih"
+              className={`rounded-md px-2 py-1 transition-colors whitespace-nowrap ${
+                backdrop === 'light'
+                  ? 'bg-surface font-semibold text-ink shadow-sm'
+                  : 'font-medium text-muted hover:text-ink'
+              }`}
+            >
+              Terang
+            </button>
+            <button
+              type="button"
+              onClick={() => setBackdrop('checker')}
+              title="Latar transparan"
+              className={`rounded-md px-2 py-1 transition-colors whitespace-nowrap ${
+                backdrop === 'checker'
+                  ? 'bg-surface font-semibold text-ink shadow-sm'
+                  : 'font-medium text-muted hover:text-ink'
+              }`}
+            >
+              Pola
+            </button>
+            <button
+              type="button"
+              onClick={() => setBackdrop('dark')}
+              title="Latar gelap"
+              className={`rounded-md px-2 py-1 transition-colors whitespace-nowrap ${
+                backdrop === 'dark'
+                  ? 'bg-surface font-semibold text-ink shadow-sm'
+                  : 'font-medium text-muted hover:text-ink'
+              }`}
+            >
+              Gelap
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onDownload(item)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-subtle whitespace-nowrap shrink-0"
+          >
+            <svg
+              className="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <path d="M12 4v12m0 0-4-4m4 4 4-4M4 18v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>Unduh</span>
+          </button>
+        </div>
       </div>
 
-      <div className="p-4">
-        <div className="relative aspect-[4/3] w-full overflow-hidden border border-line-soft bg-paper select-none">
-          {/* Gambar Sebelum */}
-          <img
-            src={item.originalUrl}
-            alt={`Sebelum: ${item.name}`}
-            className="absolute inset-0 h-full w-full object-contain"
-            draggable={false}
-          />
+      {/* Interactive comparison canvas */}
+      <div className="p-4 sm:p-5">
+        {viewMode === 'split' ? (
+          <>
+            <div
+              ref={containerRef}
+              onPointerDown={(e) => {
+                draggingRef.current = true;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                updateFromClientX(e.clientX);
+              }}
+              onPointerMove={(e) => {
+                if (!draggingRef.current) return;
+                updateFromClientX(e.clientX);
+              }}
+              onPointerUp={(e) => {
+                draggingRef.current = false;
+                if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                  e.currentTarget.releasePointerCapture(e.pointerId);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowLeft') {
+                  e.preventDefault();
+                  setPosition((p) => Math.max(0, p - 2));
+                } else if (e.key === 'ArrowRight') {
+                  e.preventDefault();
+                  setPosition((p) => Math.min(100, p + 2));
+                }
+              }}
+              tabIndex={0}
+              role="slider"
+              aria-label="Geser pembanding gambar sebelum dan sesudah"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(position)}
+              className={`relative aspect-[16/10] w-full cursor-ew-resize overflow-hidden rounded-xl border border-border select-none touch-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${backdropClass}`}
+            >
+              {/* Sebelum */}
+              <img
+                src={item.originalUrl}
+                alt={`Sebelum: ${item.name}`}
+                className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                draggable={false}
+              />
 
-          {/* Gambar Sesudah (di-clip dengan clip-path) */}
-          <img
-            src={item.compressedUrl}
-            alt={`Sesudah: ${item.name}`}
-            className="absolute inset-0 h-full w-full object-contain"
-            style={{ clipPath: `inset(0 0 0 ${position}%)` }}
-            draggable={false}
-          />
+              {/* Sesudah */}
+              <img
+                src={item.compressedUrl}
+                alt={`Sesudah: ${item.name}`}
+                className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                style={{ clipPath: `inset(0 0 0 ${position}%)` }}
+                draggable={false}
+              />
 
-          {/* Garis pemisah vertikal */}
-          <div
-            className="pointer-events-none absolute inset-y-0 w-[1.5px] bg-ink"
-            style={{ left: `${position}%` }}
-            aria-hidden="true"
-          />
-        </div>
+              {/* Subtle labels inside canvas */}
+              <div className="pointer-events-none absolute left-3 top-3 rounded-md bg-slate-900/75 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
+                Asli · {formatBytes(item.originalSize)}
+              </div>
+              <div className="pointer-events-none absolute right-3 top-3 rounded-md bg-slate-900/75 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
+                Hasil · {formatBytes(item.compressedSize)}
+              </div>
 
-        <div className="mt-3">
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={position}
-            onChange={(e) => setPosition(Number(e.target.value))}
-            aria-label="Geser untuk membandingkan foto sebelum dan sesudah kompres"
-            className="kempi-slider"
-          />
-        </div>
+              {/* Divider handle */}
+              <div
+                className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.25)]"
+                style={{ left: `${position}%` }}
+                aria-hidden="true"
+              >
+                <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-slate-300 bg-white text-ink shadow-md">
+                  <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="m9 18-6-6 6-6M15 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+              </div>
+            </div>
 
-        <div className="mt-2 flex items-center justify-between font-mono text-[11px] tabular-nums">
-          <span className="text-muted">Sebelum · {formatBytes(item.originalSize)}</span>
-          <span className="font-semibold text-accent-text">
-            Sesudah · {formatBytes(item.compressedSize)}
-          </span>
-        </div>
+            <div className="mt-3 flex items-center gap-3">
+              <span className="text-[11px] font-medium text-muted whitespace-nowrap">Asli</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={position}
+                onChange={(e) => setPosition(Number(e.target.value))}
+                aria-label="Posisi slider perbandingan"
+                className="studio-slider"
+                style={{
+                  background: `linear-gradient(to right, #2563EB 0%, #2563EB ${position}%, #E2E8F0 ${position}%, #E2E8F0 100%)`,
+                }}
+              />
+              <span className="text-[11px] font-medium text-muted whitespace-nowrap">Hasil</span>
+            </div>
+          </>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-xs">
+                <span className="font-medium text-muted">Asli</span>
+                <span className="font-mono tabular-nums text-ink">
+                  {formatBytes(item.originalSize)}
+                </span>
+              </div>
+              <div
+                className={`aspect-[4/3] w-full overflow-hidden rounded-xl border border-border ${backdropClass}`}
+              >
+                <img
+                  src={item.originalUrl}
+                  alt={`Sebelum: ${item.name}`}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+            </div>
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-xs">
+                <span className="font-medium text-muted">Hasil kompres</span>
+                <span className="font-mono font-semibold tabular-nums text-success">
+                  {formatBytes(item.compressedSize)}
+                </span>
+              </div>
+              <div
+                className={`aspect-[4/3] w-full overflow-hidden rounded-xl border border-border ${backdropClass}`}
+              >
+                <img
+                  src={item.compressedUrl}
+                  alt={`Sesudah: ${item.name}`}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

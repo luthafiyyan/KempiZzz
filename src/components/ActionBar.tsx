@@ -6,9 +6,10 @@ import { formatBytes } from '../utils/formatBytes';
 interface ActionBarProps {
   items: PhotoItem[];
   onClearAll: () => void;
+  onAddMore: () => void;
 }
 
-export const ActionBar: React.FC<ActionBarProps> = ({ items, onClearAll }) => {
+export const ActionBar: React.FC<ActionBarProps> = ({ items, onClearAll, onAddMore }) => {
   const [isZipping, setIsZipping] = useState(false);
 
   const downloadable = items.filter(
@@ -30,7 +31,7 @@ export const ActionBar: React.FC<ActionBarProps> = ({ items, onClearAll }) => {
       const url = URL.createObjectURL(zipBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'kempizzzin-hasil.zip';
+      a.download = 'kempizzz-hasil.zip';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -41,24 +42,46 @@ export const ActionBar: React.FC<ActionBarProps> = ({ items, onClearAll }) => {
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-      <button
-        type="button"
-        disabled={downloadable.length === 0 || isZipping}
-        onClick={handleDownloadAll}
-        className="border border-ink bg-ink px-5 py-2.5 text-sm font-semibold text-surface transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        {isZipping
-          ? 'Menyiapkan ZIP…'
-          : `Unduh semua · ZIP ${formatBytes(totalZipBytes)}`}
-      </button>
+    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          disabled={downloadable.length === 0 || isZipping}
+          onClick={handleDownloadAll}
+          className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap"
+        >
+          <svg
+            className="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <path d="M12 4v12m0 0-4-4m4 4 4-4M4 18v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span>
+            {isZipping
+              ? 'Menyiapkan arsip ZIP…'
+              : `Unduh Semua ZIP (${formatBytes(totalZipBytes)})`}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onAddMore}
+          className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-subtle whitespace-nowrap"
+        >
+          Tambah Foto
+        </button>
+      </div>
 
       <button
         type="button"
         onClick={onClearAll}
-        className="text-xs font-medium text-muted underline underline-offset-4 transition-colors hover:text-ink"
+        className="text-xs font-medium text-muted transition-colors hover:text-danger whitespace-nowrap"
       >
-        Hapus semua
+        Hapus semua antrian
       </button>
     </div>
   );

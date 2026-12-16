@@ -8,6 +8,7 @@ interface ResultTableProps {
   onSelectCompare: (id: string) => void;
   onDownload: (item: PhotoItem) => void;
   onCancel: (id: string) => void;
+  onRetry: (id: string) => void;
   onRemove: (id: string) => void;
 }
 
@@ -17,7 +18,7 @@ function formatDimensions(item: PhotoItem): string {
     : '…';
   if (!item.compressedDimensions) return orig;
   const comp = `${item.compressedDimensions.width}×${item.compressedDimensions.height}`;
-  return `${orig} → ${comp}`;
+  return orig === comp ? orig : `${orig} → ${comp}`;
 }
 
 export const ResultTable: React.FC<ResultTableProps> = ({
@@ -26,6 +27,7 @@ export const ResultTable: React.FC<ResultTableProps> = ({
   onSelectCompare,
   onDownload,
   onCancel,
+  onRetry,
   onRemove,
 }) => {
   const completed = items.filter(
@@ -37,22 +39,22 @@ export const ResultTable: React.FC<ResultTableProps> = ({
     completed.length > 0 ? formatSavedPercent(totalOriginal, totalCompressed) : '0%';
 
   return (
-    <div className="hidden overflow-x-auto border border-ink bg-surface md:block">
+    <div className="hidden overflow-x-auto rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:block">
       <table className="w-full border-collapse text-left">
         <thead>
-          <tr className="border-b border-ink bg-head-bg font-mono text-[11px] uppercase tracking-wider text-muted">
-            <th className="px-4 py-2.5 font-medium">FOTO</th>
-            <th className="px-3 py-2.5 text-right font-medium">SEBELUM</th>
-            <th className="px-3 py-2.5 text-right font-medium">SESUDAH</th>
-            <th className="px-3 py-2.5 text-right font-medium">HEMAT</th>
-            <th className="px-3 py-2.5 font-medium">STATUS</th>
-            <th className="px-4 py-2.5 text-right font-medium">
+          <tr className="border-b border-border bg-canvas/70 text-xs font-medium text-muted">
+            <th className="px-5 py-3 font-medium">File</th>
+            <th className="px-3 py-3 text-right font-medium">Sebelum</th>
+            <th className="px-3 py-3 text-right font-medium">Sesudah</th>
+            <th className="px-3 py-3 text-right font-medium">Hemat</th>
+            <th className="px-3 py-3 font-medium">Status</th>
+            <th className="px-5 py-3 text-right font-medium">
               <span className="sr-only">Aksi</span>
             </th>
           </tr>
         </thead>
 
-        <tbody>
+        <tbody className="divide-y divide-border">
           {items.map((item) => {
             const isCompleted = item.status === 'done' || item.status === 'optimal';
             const isSelected = item.id === selectedCompareId;
@@ -69,19 +71,19 @@ export const ResultTable: React.FC<ResultTableProps> = ({
                     onSelectCompare(item.id);
                   }
                 }}
-                className={`border-b border-line-soft transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink ${
-                  isCompleted ? 'cursor-pointer hover:bg-paper/60' : ''
-                } ${isSelected ? 'border-l-2 border-l-ink bg-paper/80' : ''}`}
+                className={`transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                  isCompleted ? 'cursor-pointer hover:bg-subtle/60' : ''
+                } ${isSelected ? 'bg-accent-soft/60' : ''}`}
               >
-                <td className="px-4 py-3">
+                <td className="px-5 py-3">
                   <div className="flex items-center gap-3">
                     <img
                       src={item.compressedUrl || item.originalUrl}
                       alt={item.name}
-                      className="h-10 w-10 shrink-0 border border-line-soft bg-paper object-cover"
+                      className="h-10 w-10 shrink-0 rounded-lg border border-border bg-subtle object-cover"
                     />
                     <div className="min-w-0">
-                      <p className="max-w-[200px] truncate text-sm font-semibold text-ink">
+                      <p className="max-w-[220px] truncate text-sm font-semibold text-ink">
                         {item.name}
                       </p>
                       <p className="font-mono text-[11px] tabular-nums text-muted">
@@ -91,67 +93,85 @@ export const ResultTable: React.FC<ResultTableProps> = ({
                   </div>
                 </td>
 
-                <td className="px-3 py-3 text-right font-mono text-xs tabular-nums text-ink">
+                <td className="px-3 py-3 text-right font-mono text-xs tabular-nums text-muted">
                   {formatBytes(item.originalSize)}
                 </td>
 
-                <td className="px-3 py-3 text-right font-mono text-xs tabular-nums text-ink">
+                <td className="px-3 py-3 text-right font-mono text-xs font-medium tabular-nums text-ink">
                   {item.compressedSize !== null ? formatBytes(item.compressedSize) : '—'}
                 </td>
 
-                <td className="px-3 py-3 text-right font-mono text-xs font-semibold tabular-nums text-accent-text">
+                <td className="px-3 py-3 text-right font-mono text-xs font-semibold tabular-nums text-success">
                   {item.compressedSize !== null
                     ? formatSavedPercent(item.originalSize, item.compressedSize)
                     : '—'}
                 </td>
 
-                <td className="px-3 py-3 font-mono text-xs text-ink">
+                <td className="px-3 py-3 text-xs">
                   {item.status === 'done' && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="inline-block h-2 w-2 bg-ink" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 font-medium text-success whitespace-nowrap">
+                      <svg
+                        className="h-3.5 w-3.5 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        aria-hidden="true"
+                      >
+                        <path d="m5 13 4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
                       Selesai
                     </span>
                   )}
                   {item.status === 'optimal' && (
-                    <span className="inline-flex items-center gap-1.5 text-muted">
-                      <span
-                        className="inline-block h-2 w-2 border border-ink"
+                    <span className="inline-flex items-center gap-1.5 font-medium text-muted whitespace-nowrap">
+                      <svg
+                        className="h-3.5 w-3.5 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
                         aria-hidden="true"
-                      />
-                      Sudah optimal
+                      >
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="m9 12 2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                      Optimal
                     </span>
                   )}
                   {item.status === 'processing' && (
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 w-16 overflow-hidden bg-line-soft">
+                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-subtle">
                         <div
-                          className="h-full bg-accent transition-all duration-150"
+                          className="h-full rounded-full bg-accent transition-all duration-150"
                           style={{ width: `${item.progress}%` }}
                         />
                       </div>
-                      <span className="tabular-nums text-muted">{item.progress}%</span>
+                      <span className="font-mono text-[11px] tabular-nums text-muted">
+                        {item.progress}%
+                      </span>
                     </div>
                   )}
                   {item.status === 'queued' && (
-                    <span className="text-muted">Antri</span>
+                    <span className="font-medium text-muted">Dalam antrian</span>
                   )}
                   {item.status === 'failed' && (
-                    <span className="text-accent-text" title={item.error}>
+                    <span className="font-medium text-danger" title={item.error}>
                       {item.error === 'Dibatalkan' ? 'Dibatalkan' : 'Gagal'}
                     </span>
                   )}
                 </td>
 
                 <td
-                  className="px-4 py-3 text-right"
+                  className="px-5 py-3 text-right"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="inline-flex items-center gap-2">
+                  <div className="inline-flex items-center gap-1.5">
                     {isCompleted && (
                       <button
                         type="button"
                         onClick={() => onDownload(item)}
-                        className="border border-ink bg-surface px-3 py-1 text-xs font-semibold text-ink transition-colors hover:bg-head-bg"
+                        className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-subtle whitespace-nowrap"
                       >
                         Unduh
                       </button>
@@ -160,18 +180,36 @@ export const ResultTable: React.FC<ResultTableProps> = ({
                       <button
                         type="button"
                         onClick={() => onCancel(item.id)}
-                        className="border border-ink bg-surface px-3 py-1 text-xs font-semibold text-ink transition-colors hover:bg-head-bg"
+                        className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-subtle whitespace-nowrap"
                       >
                         Batal
+                      </button>
+                    )}
+                    {item.status === 'failed' && (
+                      <button
+                        type="button"
+                        onClick={() => onRetry(item.id)}
+                        className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent-soft whitespace-nowrap"
+                      >
+                        Ulangi
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => onRemove(item.id)}
                       aria-label={`Hapus ${item.name}`}
-                      className="px-1.5 py-1 text-sm text-muted transition-colors hover:text-ink"
+                      className="rounded-lg p-1.5 text-muted transition-colors hover:bg-subtle hover:text-ink"
                     >
-                      ✕
+                      <svg
+                        className="h-4 w-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
+                      </svg>
                     </button>
                   </div>
                 </td>
@@ -181,17 +219,17 @@ export const ResultTable: React.FC<ResultTableProps> = ({
         </tbody>
 
         <tfoot>
-          <tr className="border-t border-ink bg-head-bg font-mono text-xs font-semibold text-ink">
-            <td className="px-4 py-2.5">
+          <tr className="border-t border-border bg-canvas/70 text-xs font-semibold text-ink">
+            <td className="px-5 py-3">
               Total · {completed.length} dari {items.length} selesai
             </td>
-            <td className="px-3 py-2.5 text-right tabular-nums">
+            <td className="px-3 py-3 text-right font-mono tabular-nums text-muted">
               {formatBytes(totalOriginal)}
             </td>
-            <td className="px-3 py-2.5 text-right tabular-nums">
+            <td className="px-3 py-3 text-right font-mono tabular-nums">
               {formatBytes(totalCompressed)}
             </td>
-            <td className="px-3 py-2.5 text-right tabular-nums text-accent-text">
+            <td className="px-3 py-3 text-right font-mono tabular-nums text-success">
               {totalSavedPercent}
             </td>
             <td colSpan={2} />
