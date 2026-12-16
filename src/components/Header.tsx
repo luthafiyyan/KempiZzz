@@ -14,17 +14,45 @@ export const Header: React.FC<HeaderProps> = ({ onPickFiles }) => {
           className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-ink whitespace-nowrap shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
           <svg
-            className="h-6 w-6 shrink-0 text-accent"
-            viewBox="0 0 24 24"
+            className="h-7 w-7 shrink-0"
+            viewBox="0 0 64 64"
             fill="none"
             aria-hidden="true"
           >
-            <rect width="24" height="24" rx="6" fill="currentColor" />
+            <defs>
+              <linearGradient
+                id="kempizzz-header-grad"
+                x1="4"
+                y1="4"
+                x2="60"
+                y2="60"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stopColor="#3B82F6" />
+                <stop offset="55%" stopColor="#2563EB" />
+                <stop offset="100%" stopColor="#1D4ED8" />
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#kempizzz-header-grad)" />
             <path
-              d="M7 9.5h10M9 12h6M7 14.5h10"
+              d="M10.5 10.5L16.5 16.5M12 16.5H16.5V12"
               stroke="#FFFFFF"
-              strokeWidth="2"
+              strokeWidth="3.2"
               strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M53.5 53.5L47.5 47.5M52 47.5H47.5V52"
+              stroke="#FFFFFF"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <rect x="19" y="19" width="26" height="26" rx="6" fill="#FFFFFF" />
+            <circle cx="26.5" cy="26.5" r="2.3" fill="#2563EB" />
+            <path
+              d="M22.5 39.5L29.5 31.5L34 36L37 32.8L41.5 39.5H22.5Z"
+              fill="#2563EB"
             />
           </svg>
           <span>KempiZzz</span>
