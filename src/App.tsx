@@ -1,154 +1,225 @@
-/*
- * App.tsx - Main application component with updated Agile Dashboard theme
- * KempiZzz - Batch Image Compressor
- * 
- * Theme: Inspired by Agile Task Management Dashboard (Dribbble shot 17292479)
- * Colors: Blue-600 (#3B82F6) primary, Green-400 (#86EF7D) secondary, 
- *         Orange-500 (#F97316) accent, updated neutral grays
- */
+import React, { useRef, useState } from 'react';
+import { ActionBar } from './components/ActionBar';
+import { CompareSlider } from './components/CompareSlider';
+import { Dropzone } from './components/Dropzone';
+import { Header } from './components/Header';
+import { ResultCard } from './components/ResultCard';
+import { ResultSummary } from './components/ResultSummary';
+import { ResultTable } from './components/ResultTable';
+import { SettingsPanel } from './components/SettingsPanel';
+import { CompressorProvider, useCompressor } from './hooks/useCompressor';
+import type { PhotoItem } from './types';
+import { getOutputName } from './utils/outputName';
 
-import { FC } from "react";
-import { Header } from "./components/Header";
-import { SettingsPanel } from "./components/SettingsPanel";
-import { CompressionPanel } from "./components/CompressionPanel";
-import { FileList } from "./components/FileList";
-import { ResultSummary } from "./components/ResultSummary";
-import { Toast } from "./components/Toast";
+const AppContent: React.FC = () => {
+  const {
+    items,
+    rejectionErrors,
+    selectedCompareId,
+    settings,
+    updateSettings,
+    addFiles,
+    cancelPhoto,
+    removePhoto,
+    clearAll,
+    selectCompare,
+    dismissErrors,
+  } = useCompressor();
 
-export const App: FC = () => {
+  const addMoreInputRef = useRef<HTMLInputElement | null>(null);
+  const [isDraggingPage, setIsDraggingPage] = useState(false);
+
+  const hasPngInSameFormat =
+    settings.format === 'same' && items.some((item) => item.mimeType === 'image/png');
+
+  const compareItem =
+    items.find(
+      (i) =>
+        i.id === selectedCompareId &&
+        (i.status === 'done' || i.status === 'optimal') &&
+        i.compressedUrl !== null
+    ) ??
+    items.find(
+      (i) => (i.status === 'done' || i.status === 'optimal') && i.compressedUrl !== null
+    ) ??
+    null;
+
+  const handleDownloadSingle = (item: PhotoItem) => {
+    if (!item.compressedUrl) return;
+    const mime = item.compressedMimeType || item.mimeType;
+    const filename = getOutputName(item.name, mime);
+    const a = document.createElement('a');
+    a.href = item.compressedUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    if (items.length === 0) return;
+    e.preventDefault();
+    if (!isDraggingPage) setIsDraggingPage(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    if (items.length === 0) return;
+    if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+    setIsDraggingPage(false);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    if (items.length === 0) return;
+    e.preventDefault();
+    setIsDraggingPage(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      addFiles(e.dataTransfer.files);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-background text-foreground antialiased">
-      {/* Skip link for keyboard navigation */}
-      <a href="#main" className="skip-link">
-        Lewati ke konten utama
-      </a>
+    <div
+      className="min-h-screen bg-paper text-ink"
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      <Header />
 
-      {/* Header with updated theme colors */}
-      <header className="border-b border-border bg-card">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <picture>
-              <source media="(prefers-color-scheme: dark)" srcSet="/src/public/logo-dark.png" width="40">
-              <img src="/src/public/logo.png" alt="KempiZzz Logo" width="40">
-            </picture>
-            <h1 className="text-xl font-semibold">KempiZzz</h1>
-          </div>
-          
-          <nav className="hidden md:flex items-center gap-6">
-            <a href="#fitur" className="text-muted-foreground hover:text-primary transition-colors">Fitur</a>
-            <a href="#desain" className="text-muted-foreground hover:text-primary transition-colors">Desain</a>
-            <a href="#teknologi" className="text-muted-foreground hover:text-primary transition-colors">Teknologi</a>
-          </nav>
-          
-          <div className="flex items-center gap-2">
-            <button 
-              className="btn-primary px-4 py-2 rounded-md text-sm font-medium"
-              aria-label="Tema gelap"
-              onClick={() => document.documentElement.classList.toggle("dark")}
-            >
-              {document.documentElement.classList.contains("dark") ? "Light Mode" : "Dark Mode"}
-            </button>
-          </div>
-        </div>
-      </header>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px] lg:items-start">
+          {/* Kolom kiri: Input / Hasil */}
+          <div className="min-w-0 space-y-5">
+            {items.length === 0 ? (
+              <>
+                {rejectionErrors.length > 0 && (
+                  <div
+                    role="alert"
+                    className="flex items-start justify-between gap-3 border border-ink bg-surface px-4 py-3 text-xs text-accent-text"
+                  >
+                    <ul className="space-y-1 font-mono">
+                      {rejectionErrors.map((err, idx) => (
+                        <li key={idx}>{err}</li>
+                      ))}
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={dismissErrors}
+                      aria-label="Tutup pesan"
+                      className="text-muted hover:text-ink"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )}
+                <Dropzone onFilesSelected={addFiles} />
+              </>
+            ) : (
+              <>
+                <ResultSummary items={items} />
 
-      {/* Main content area */}
-      <main className="max-w-7xl mx-auto p-4 md:p-6">
-        <div className="grid lg:grid-cols-2 gap-6">
-          {/* Left column: Drag & drop and settings */}
-          <div className="space-y-4">
-            <section>
-              <h2 className="text-lg font-medium mb-3">Drag & Drop Gambar</h2>
-              <Dropzone className="p-6 border border-border rounded-lg bg-card/5" />
-            </section>
-            
-            <SettingsPanel className="p-6 border border-border rounded-lg bg-card/5" />
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-base font-bold tracking-tight text-ink">
+                      Hasil · {items.length} foto
+                    </h2>
+
+                    <input
+                      ref={addMoreInputRef}
+                      type="file"
+                      multiple
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files.length > 0) {
+                          addFiles(e.target.files);
+                          e.target.value = '';
+                        }
+                      }}
+                      className="sr-only"
+                      aria-label="Tambah foto"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => addMoreInputRef.current?.click()}
+                      className="border border-ink bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-head-bg"
+                    >
+                      Tambah foto
+                    </button>
+                  </div>
+
+                  {rejectionErrors.length > 0 && (
+                    <div
+                      role="alert"
+                      className="flex items-start justify-between gap-3 border border-ink bg-surface px-4 py-2.5 text-xs text-accent-text"
+                    >
+                      <ul className="space-y-1 font-mono">
+                        {rejectionErrors.map((err, idx) => (
+                          <li key={idx}>{err}</li>
+                        ))}
+                      </ul>
+                      <button
+                        type="button"
+                        onClick={dismissErrors}
+                        aria-label="Tutup pesan"
+                        className="text-muted hover:text-ink"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  )}
+
+                  {isDraggingPage && (
+                    <div className="border border-dashed border-ink bg-head-bg px-4 py-3 text-center font-mono text-xs text-ink">
+                      Lepas foto untuk menambahkan ke antrian
+                    </div>
+                  )}
+
+                  <ResultTable
+                    items={items}
+                    selectedCompareId={compareItem?.id ?? null}
+                    onSelectCompare={selectCompare}
+                    onDownload={handleDownloadSingle}
+                    onCancel={cancelPhoto}
+                    onRemove={removePhoto}
+                  />
+
+                  <ResultCard
+                    items={items}
+                    selectedCompareId={compareItem?.id ?? null}
+                    onSelectCompare={selectCompare}
+                    onDownload={handleDownloadSingle}
+                    onCancel={cancelPhoto}
+                    onRemove={removePhoto}
+                  />
+
+                  <ActionBar items={items} onClearAll={clearAll} />
+                </div>
+              </>
+            )}
           </div>
 
-          {/* Right column: Queue and results */}
-          <div className="space-y-4">
-            <section>
-              <h2 className="text-lg font-medium mb-3">Antrean Kompresi</h2>
-              <FileList className="h-96 border border-border rounded-lg bg-card p-4" />
-            </section>
-            
-            <ResultSummary className="p-6 border border-border rounded-lg bg-card" />
+          {/* Kolom kanan: Pengaturan & Pembanding */}
+          <div className="space-y-6">
+            <SettingsPanel
+              settings={settings}
+              onUpdate={updateSettings}
+              hasPngInSameFormat={hasPngInSameFormat}
+            />
+
+            {compareItem && <CompareSlider key={compareItem.id} item={compareItem} />}
           </div>
         </div>
       </main>
-
-      {/* Toast notifications container */}
-      <div className="fixed bottom-4 right-4 z-50">
-        <Toast />
-      </div>
     </div>
   );
 };
 
-/* Component stubs with theme-aware styling */
-const Dropzone = ({ className }: { className: string }) => (
-  <div className={`border-2 border-border rounded-lg cursor-pointer transition-colors ${className}`} 
-    onClick={() => alert("Fitur drag & drop")}>
-    <p className="text-muted-foreground py-12 text-center">
-      Seret gambar di sini<br />
-      atau klik untuk memilih
-    </p>
-  </div>
-);
+export const App: React.FC = () => {
+  return (
+    <CompressorProvider>
+      <AppContent />
+    </CompressorProvider>
+  );
+};
 
-const FileList = ({ className }: { className: string }) => (
-  <div className={`space-y-3 ${className}`}>
-    <p className="text-sm text-muted-foreground">Belum ada file</p>
-  </div>
-);
-
-const SettingsPanel = ({ className }: { className: string }) => (
-  <div className={`p-4 ${className}`}>
-    <div className="mb-4">
-      <label className="block text-sm font-medium mb-1">Mode Kompresi</label>
-      <select className="w-full rounded-lg border border-input py-2 px-3 focus:ring-2 focus:ring-ring focus:border-transparent">
-        <option className="text-foreground">Target Ukuran</option>
-        <option className="text-foreground">Kualitas Manual</option>
-      </select>
-    </div>
-    
-    <div className="mb-4">
-      <label className="block text-sm font-medium mb-1">Format Output</label>
-      <select className="w-full rounded-lg border border-input py-2 px-3 focus:ring-2 focus:ring-ring focus:border-transparent">
-        <option className="text-foreground">JPEG</option>
-        <option className="text-foreground">WebP</option>
-        <option className="text-foreground">PNG</option>
-      </select>
-    </div>
-    
-    <div>
-      <label className="block text-sm font-medium mb-1">Max Lebar</label>
-      <select className="w-full rounded-lg border border-input py-2 px-3 focus:ring-2 focus:ring-ring focus:border-transparent">
-        <option className="text-foreground">1080p</option>
-        <option className="text-foreground">1280p</option>
-        <option className="text-foreground">1920p</option>
-        <option className="text-foreground">2560p</option>
-      </select>
-    </div>
-  </div>
-);
-
-const CompressionPanel = ({ className }: { className: string }) => (
-  <div className={`p-6 rounded-lg border border-${"border"} bg-card ${className}`}>
-    <p className="text-muted-foreground">Panel kompresi akan muncul di sini</p>
-  </div>
-);
-
-const ResultSummary = ({ className }: { className: string }) => (
-  <div className={`p-4 rounded-lg border border-${"border"} bg-card ${className}`}>
-    <p className="text-sm text-muted-foreground">Ringkasan hasil akan muncul di sini</p>
-  </div>
-);
-
-const Toast = ({ className }: { className: string }) => (
-  <div className="space-y-2">
-    <p className="text-sm text-muted-foreground">Notifikasi akan muncul di sini</p>
-  </div>
-);
-
-export { Dropzone, FileList, SettingsPanel, CompressionPanel, ResultSummary, Toast };
+export default App;

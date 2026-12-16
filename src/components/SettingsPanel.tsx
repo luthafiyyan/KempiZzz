@@ -1,225 +1,131 @@
-/*
- * SettingsPanel.tsx - Updated settings panel with Agile Dashboard theme
- * Features: Compression mode, format, resize options, dynamic naming
- * Theme: Blue-600 primary, Green-400 secondary, updated neutral grays
- */
-
-import { FC } from "react";
+import React from 'react';
+import type { CompressionSettings, MaxWidthOption, OutputFormat } from '../types';
+import { Segmented, type SegmentedOption } from './Segmented';
 
 interface SettingsPanelProps {
-  /** Current compression mode */
-  mode: "target-size" | "manual-quality";
-  /** Current quality setting (0.40 - 0.92) */
-  quality: number;
-  /** Current output format */
-  format: "jpeg" | "webp" | "png";
-  /** Max width resize option */
-  maxWidth: "1080p" | "1280p" | "1920p" | "2560p";
-  /** Whether to preserve EXIF data */
-  preserveExif: boolean;
-  /** Callback for mode change */
-  onModeChange: (mode: "target-size" | "manual-quality") => void;
-  /** Callback for quality change */
-  onQualityChange: (quality: number) => void;
-  /** Callback for format change */
-  onFormatChange: (format: "jpeg" | "webp" | "png") => void;
-  /** Callback for max width change */
-  onMaxWidthChange: (maxWidth: "1080p" | "1280p" | "1920p" | "2560p") => void;
-  /** Callback for EXIF preservation change */
-  onPreserveExifChange: (preserve: boolean) => void;
-  /** Callback for naming pattern change */
-  onPatternChange: (pattern: string) => void;
-  /** Current naming pattern */
-  currentPattern: string;
+  settings: CompressionSettings;
+  onUpdate: (patch: Partial<CompressionSettings>) => void;
+  hasPngInSameFormat: boolean;
 }
 
-export const SettingsPanel: FC<SettingsPanelProps> = ({
-  mode,
-  quality,
-  format,
-  maxWidth,
-  preserveExif,
-  onModeChange,
-  onQualityChange,
-  onFormatChange,
-  onMaxWidthChange,
-  onPreserveExifChange,
-  onPatternChange,
-  currentPattern,
+const MAX_WIDTH_OPTIONS: SegmentedOption<MaxWidthOption>[] = [
+  { label: 'Asli', value: 'original' },
+  { label: '3840', value: 3840 },
+  { label: '1920', value: 1920 },
+  { label: '1280', value: 1280 },
+  { label: '800', value: 800 },
+];
+
+const FORMAT_OPTIONS: SegmentedOption<OutputFormat>[] = [
+  { label: 'Sama', value: 'same' },
+  { label: 'JPEG', value: 'image/jpeg' },
+  { label: 'WebP', value: 'image/webp' },
+];
+
+export const SettingsPanel: React.FC<SettingsPanelProps> = ({
+  settings,
+  onUpdate,
+  hasPngInSameFormat,
 }) => {
+  const handleTargetChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.trim();
+    if (raw === '') {
+      onUpdate({ targetSizeKB: null });
+      return;
+    }
+    const parsed = Number(raw);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      onUpdate({ targetSizeKB: Math.round(parsed) });
+    }
+  };
+
   return (
-    <div className="space-y-5">
-      {/* Compression Mode */}
-      <div>
-        <label className="block text-sm font-medium text-foreground mb-2">
-          Mode Kompresi
-        </label>
-        <div className="flex space-x-3">
-          <button
-            onClick={() => onModeChange("target-size")}
-            className={mode === "target-size"
-              ? "flex-1 rounded-lg bg-blue-100 px-3 py-2 text-sm font-medium text-blue-600 border border-blue-200"
-              : "flex-1 rounded-lg bg-white px-3 py-2 text-sm font-medium text-gray-600 border border-gray-300 hover:bg-gray-50"
-            }
-          >
-            Target Ukuran
-          </button>
-          <button
-            onClick={() => onModeChange("manual-quality")}
-            className={mode === "manual-quality"
-              ? "flex-1 rounded-lg bg-green-100 px-3 py-2 text-sm font-medium text-green-600 border border-green-200"
-              : "flex-1 rounded-lg bg-white px-3 py-2 text-sm font-medium text-gray-600 border border-gray-300 hover:bg-gray-50"
-            }
-          >
-            Kualitas Manual
-          </button>
-        </div>
+    <aside className="border border-ink bg-surface">
+      <div className="border-b border-line-soft bg-head-bg px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider text-muted">
+        02 — PENGATURAN
       </div>
 
-      {/* Quality Slider (Manual Quality Mode) */}
-      {mode === "manual-quality" && (
+      <div className="space-y-5 p-4">
+        {/* Kualitas */}
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1">
-            Kualitas ({quality.toFixed(2)})
+          <div className="mb-2 flex items-center justify-between">
+            <label htmlFor="quality-slider" className="text-sm font-semibold text-ink">
+              Kualitas
+            </label>
+            <span className="font-mono text-sm font-semibold tabular-nums text-ink">
+              {settings.quality}%
+            </span>
+          </div>
+          <input
+            id="quality-slider"
+            type="range"
+            min={10}
+            max={100}
+            step={1}
+            value={settings.quality}
+            onChange={(e) => onUpdate({ quality: Number(e.target.value) })}
+            className="kempi-slider"
+          />
+          <div className="mt-1.5 flex justify-between font-mono text-[11px] text-muted">
+            <span>Lebih kecil</span>
+            <span>Lebih tajam</span>
+          </div>
+        </div>
+
+        <hr className="border-line-soft" />
+
+        {/* Lebar maksimal */}
+        <div>
+          <p className="mb-2 text-sm font-semibold text-ink">Lebar maksimal</p>
+          <Segmented
+            ariaLabel="Lebar maksimal sisi terpanjang"
+            options={MAX_WIDTH_OPTIONS}
+            value={settings.maxWidth}
+            onChange={(maxWidth) => onUpdate({ maxWidth })}
+          />
+        </div>
+
+        <hr className="border-line-soft" />
+
+        {/* Format hasil */}
+        <div>
+          <p className="mb-2 text-sm font-semibold text-ink">Format hasil</p>
+          <Segmented
+            ariaLabel="Format hasil kompresi"
+            options={FORMAT_OPTIONS}
+            value={settings.format}
+            onChange={(format) => onUpdate({ format })}
+          />
+          {hasPngInSameFormat && (
+            <p className="mt-2 font-mono text-[11px] text-accent-text">
+              PNG sulit dikecilkan. Coba format WebP.
+            </p>
+          )}
+        </div>
+
+        <hr className="border-line-soft" />
+
+        {/* Target ukuran */}
+        <div>
+          <label htmlFor="target-size-input" className="mb-1.5 block text-sm font-semibold text-ink">
+            Target ukuran <span className="font-normal text-muted">(opsional, KB)</span>
           </label>
-          <div className="w-full rounded-full h-2 bg-gray-200 overflow-hidden">
-            <div
-              className={`h-full rounded-lg bg-green-500 transition-colors ${quality > 0.66 ? "bg-yellow-500" : quality > 0.33 ? "bg-blue-500" : "bg-red-500"} w-full`}
-              style={{ width: `${quality * 100}%` }}
-            />
-          </div>
-          <div className="flex justify-between text-xs text-gray-500 mt-1">
-            <span>10%</span>
-            <span>{((quality - 0.3) / 0.6 * 100).toFixed(0)}%</span>
-            <span>100%</span>
-          </div>
-        </div>
-      }}
-
-      {/* Output Format */}
-      <div>
-        <label className="block text-sm font-medium text-foreground mb-2">
-          Format Output
-        </label>
-        <div className="flex space-x-3">
-          <button
-            onClick={() => onFormatChange("jpeg")}
-            className={format === "jpeg"
-              ? "rounded-lg bg-blue-100 px-3 py-2 text-sm font-medium text-blue-600 border border-blue-200"
-              : "rounded-lg bg-white px-3 py-2 text-sm font-medium text-gray-600 border border-gray-300 hover:bg-gray-50"
-            }
-          >
-            JPEG
-          </button>
-          <button
-            onClick={() => onFormatChange("webp")}
-            className={format === "webp"
-              ? "rounded-lg bg-green-100 px-3 py-2 text-sm font-medium text-green-600 border border-green-200"
-              : "rounded-lg bg-white px-3 py-2 text-sm font-medium text-gray-600 border border-gray-300 hover:bg-gray-50"
-            }
-          >
-            WebP
-          </button>
-          <button
-            onClick={() => onFormatChange("png")}
-            className={format === "png"
-              ? "rounded-lg bg-purple-100 px-3 py-2 text-sm font-medium text-purple-600 border border-purple-200"
-              : "rounded-lg bg-white px-3 py-2 text-sm font-medium text-gray-600 border border-gray-300 hover:bg-gray-50"
-            }
-          >
-            PNG
-          </button>
-        </div>
-      </div>
-
-      {/* Max Width Resize */}
-      <div>
-        <label className="block text-sm font-medium text-foreground mb-2">
-          Maksimal Lebar
-        </label>
-        <div className="flex space-x-3">
-          <button
-            onClick={() => onMaxWidthChange("1080p")}
-            className={maxWidth === "1080p"
-              ? "flex-1 rounded-lg bg-blue-100 px-3 py-2 text-sm font-medium text-blue-600 border border-blue-200"
-              : "flex-1 rounded-lg bg-white px-3 py-2 text-sm font-medium text-gray-600 border border-gray-300 hover:bg-gray-50"
-            }
-          >
-            1080p
-          </button>
-          <button
-            onClick={() => onMaxWidthChange("1280p")}
-            className={maxWidth === "1280p"
-              ? "flex-1 rounded-lg bg-blue-100 px-3 py-2 text-sm font-medium text-blue-600 border border-blue-200"
-              : "flex-1 rounded-lg bg-white px-3 py-2 text-sm font-medium text-gray-600 border border-gray-300 hover:bg-gray-50"
-            }
-          >
-            1280p
-          </button>
-          <button
-            onClick={() => onMaxWidthChange("1920p")}
-            className={maxWidth === "1920p"
-              ? "flex-1 rounded-lg bg-blue-100 px-3 py-2 text-sm font-medium text-blue-600 border border-blue-200"
-              : "flex-1 rounded-lg bg-white px-3 py-2 text-sm font-medium text-gray-600 border border-gray-300 hover:bg-gray-50"
-            }
-          >
-            1920p
-          </button>
-          <button
-            onClick={() => onMaxWidthChange("2560p")}
-            className={maxWidth === "2560p"
-              ? "flex-1 rounded-lg bg-blue-100 px-3 py-2 text-sm font-medium text-blue-600 border border-blue-200"
-              : "flex-1 rounded-lg bg-white px-3 py-2 text-sm font-medium text-gray-600 border border-gray-300 hover:bg-gray-50"
-            }
-          >
-            2560p
-          </button>
-        </div>
-      </div>
-
-      {/* EXIF Preferences */}
-      <div>
-        <label className="block text-sm font-medium text-foreground mb-2">
-          Privasi Metadata EXIF
-        </label>
-        <div className="flex items-center gap-3">
           <input
-            type="checkbox"
-            checked={preserveExif}
-            onChange={(e) => onPreserveExifChange(e.target.checked)}
-            className="rounded border-gray-300 focus:ring-blue-500 data-[state=checked]:bg-blue-100 data-[state=checked]:focus:ring-blue-500"
+            id="target-size-input"
+            type="number"
+            min={1}
+            step={10}
+            placeholder="Kosong = ikut slider kualitas"
+            value={settings.targetSizeKB ?? ''}
+            onChange={handleTargetChange}
+            className="w-full border border-line-soft bg-paper px-3 py-1.5 font-mono text-xs text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none"
           />
-          <span className="text-sm text-gray-600">
-            Membersihkan data GPS/ tanggal jika dicek
-          </span>
-          <span 
-            className="text-xs text-gray-400 capitalize"
-            onClick={() => onPreserveExifChange(!preserveExif)}
-          >
-            {"+"}
-          </span>
         </div>
       </div>
 
-      {/* Dynamic Naming Pattern */}
-      <div>
-        <label className="block text-sm font-medium text-foreground mb-2">
-          Pola Nama File
-        </label>
-        <div className="relative">
-          <input
-            type="text"
-            value={currentPattern}
-            onChange={(e) => onPatternChange(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="{name}_kempiZzz"
-            aria-label="Pola nama file"
-          />
-          <p className="text-xs text-gray-400 absolute right-3 top-1/2 -translate-y-1/2">
-            Placeholder: {currentPattern}
-          </p>
-        </div>
+      <div className="border-t border-line-soft px-4 py-2.5 font-mono text-[11px] text-muted">
+        Ubah pengaturan: semua foto diproses ulang.
       </div>
-    </div>
+    </aside>
   );
 };

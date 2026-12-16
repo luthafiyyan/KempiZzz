@@ -1,39 +1,31 @@
-/*
- * Header.tsx - Updated header component with Agile Dashboard theme
- * Features: Brand logo, theme toggle, navigation
- */
+import React from 'react';
 
-import { FC } from "react";
-
-export const Header: FC = () => {
+export const Header: React.FC = () => {
   return (
-    <header className="border-b border-border bg-card">
-      <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <picture>
-            <source media="(prefers-color-scheme: dark)" srcSet="/public/logo-dark.png" width="40">
-            <img src="/public/logo.png" alt="KempiZzz Logo" width="40" className="dark:hidden">
-          </picture>
-          <img src="/public/logo-dark.png" alt="KempiZzz Logo Dark" width="40" className="hidden dark:block">
-          
-          <h1 className="text-xl font-semibold tracking-tight">KempiZzz</h1>
-        </div>
-        
-        <nav className="hidden md:flex items-center gap-6">
-          <a href="#fitur" className="text-gray-600 hover:text-blue-600 transition-colors">Fitur</a>
-          <a href="#desain" className="text-gray-600 hover:text-blue-600 transition-colors">Desain</a>
-          <a href="#teknologi" className="text-gray-600 hover:text-blue-600 transition-colors">Teknologi</a>
-        </nav>
-        
-        <div className="flex items-center gap-2">
-          <button 
-            onClick={() => document.documentElement.classList.toggle("dark")}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-            aria-label="Toggle tema gelap"
+    <header className="border-b border-ink bg-surface">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-2.5">
+          {/* Geometric 3-bar spec-sheet mark with accent block */}
+          <div
+            className="flex h-5 w-5 flex-col justify-between py-0.5"
+            aria-hidden="true"
           >
-            {document.documentElement.classList.contains("dark") ? "Light Mode" : "Dark Mode"}
-          </button>
+            <span className="block h-[2.5px] w-full bg-ink" />
+            <div className="flex items-center gap-[2px]">
+              <span className="block h-[2.5px] w-2 bg-accent" />
+              <span className="block h-[2.5px] flex-1 bg-ink" />
+            </div>
+            <span className="block h-[2.5px] w-full bg-ink" />
+          </div>
+          <span className="text-lg font-bold tracking-tight text-ink">
+            Kempi<span className="text-accent-text">Zzz</span>in
+          </span>
         </div>
+
+        <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
+          <span className="hidden sm:inline">JALAN DI BROWSER · FOTO TIDAK DIUNGGAH</span>
+          <span className="sm:hidden">100% DI BROWSER</span>
+        </p>
       </div>
     </header>
   );
