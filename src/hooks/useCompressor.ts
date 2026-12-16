@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import imageCompression from 'browser-image-compression';
 import type { CompressionSettings, Dimensions, PhotoItem } from '../types';
+import { compressToTargetSize } from '../utils/compressToTarget';
 import { validateFiles } from '../utils/fileChecks';
 import { useObjectUrls } from './useObjectUrls';
 import { useSettings } from './useSettings';
@@ -280,35 +281,67 @@ export const CompressorProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const targetMime =
         currentSettings.format === 'same' ? item.mimeType : currentSettings.format;
 
+      const hasTargetSize =
+        currentSettings.targetSizeKB !== null && currentSettings.targetSizeKB > 0;
+
+      const commonOnProgress = (p: number) => {
+        if (
+          generationRef.current === taskGeneration &&
+          !controller.signal.aborted
+        ) {
+          dispatch({ type: 'SET_PROGRESS', id: item.id, progress: p });
+        }
+      };
+
+      const compressionOptions = {
+        useWebWorker: true,
+        initialQuality: currentSettings.quality / 100,
+        maxWidthOrHeight:
+          currentSettings.maxWidth === 'original' ? undefined : currentSettings.maxWidth,
+        maxSizeMB: Number.POSITIVE_INFINITY,
+        fileType: targetMime,
+        signal: controller.signal,
+        preserveExif: false,
+        onProgress: commonOnProgress,
+      };
+
       try {
-        const compressedFile = await imageCompression(item.file, {
-          useWebWorker: true,
-          initialQuality: currentSettings.quality / 100,
-          maxWidthOrHeight:
-            currentSettings.maxWidth === 'original' ? undefined : currentSettings.maxWidth,
-          maxSizeMB:
-            currentSettings.targetSizeKB && currentSettings.targetSizeKB > 0
-              ? currentSettings.targetSizeKB / 1024
-              : Number.POSITIVE_INFINITY,
-          fileType: targetMime,
-          signal: controller.signal,
-          preserveExif: false,
-          onProgress: (p) => {
-            if (
-              generationRef.current === taskGeneration &&
-              !controller.signal.aborted
-            ) {
-              dispatch({ type: 'SET_PROGRESS', id: item.id, progress: p });
+        let compressedFile: Blob;
+        if (hasTargetSize) {
+          const targetBytes = Math.max(512, currentSettings.targetSizeKB! * 1024 - 512);
+          compressedFile = await compressToTargetSize(item.file, {
+            targetBytes,
+            targetMime,
+            maxWidthOrHeight:
+              currentSettings.maxWidth === 'original' ? undefined : currentSettings.maxWidth,
+            initialQuality: currentSettings.quality / 100,
+            signal: controller.signal,
+            onProgress: commonOnProgress,
+          });
+        } else {
+          try {
+            compressedFile = await imageCompression(item.file, compressionOptions);
+          } catch (workerErr) {
+            if (controller.signal.aborted || generationRef.current !== taskGeneration) {
+              throw workerErr;
             }
-          },
-        });
+            compressedFile = await imageCompression(item.file, {
+              ...compressionOptions,
+              useWebWorker: false,
+            });
+          }
+        }
 
         if (generationRef.current !== taskGeneration || controller.signal.aborted) {
           return;
         }
 
+        const exceedsTarget =
+          hasTargetSize && item.originalSize > currentSettings.targetSizeKB! * 1024;
         const isOptimal =
-          targetMime === item.mimeType && compressedFile.size >= item.originalSize * 0.95;
+          !exceedsTarget &&
+          targetMime === item.mimeType &&
+          compressedFile.size >= item.originalSize * 0.95;
 
         if (isOptimal) {
           const optimalUrl = createUrl(item.file);

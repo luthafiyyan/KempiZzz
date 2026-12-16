@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { DEFAULT_SETTINGS } from '../hooks/useSettings';
 import type { CompressionSettings, MaxWidthOption, OutputFormat } from '../types';
 import { Segmented, type SegmentedOption } from './Segmented';
@@ -30,6 +30,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   onReset,
   hasPngInSameFormat,
 }) => {
+  const qualitySliderId = useId();
+  const targetSizeInputId = useId();
   const [targetInput, setTargetInput] = useState<string>(
     settings.targetSizeKB !== null ? String(settings.targetSizeKB) : ''
   );
@@ -60,12 +62,16 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     }
   };
 
+  const handleTargetBlur = () => {
+    setTargetInput(settings.targetSizeKB !== null ? String(settings.targetSizeKB) : '');
+  };
+
   return (
     <aside
       aria-label="Pengaturan Kompresi"
-      className="rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+      className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
     >
-      <div className="flex items-center justify-between border-b border-border px-5 py-4">
+      <div className="flex items-center justify-between border-b border-border px-4 sm:px-5 py-3.5 sm:py-4">
         <h2 className="text-sm font-semibold text-ink">Pengaturan Kompresi</h2>
         <button
           type="button"
@@ -77,11 +83,12 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
         </button>
       </div>
 
-      <div className="divide-y divide-border px-5">
+      {/* Responsive 2x2 grid on tablet (md), 1-col stack on mobile and lg desktop sidebar */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-px bg-border">
         {/* Kualitas */}
-        <div className="py-4">
+        <div className="bg-surface p-4 sm:p-5">
           <div className="mb-2.5 flex items-center justify-between">
-            <label htmlFor="quality-slider" className="text-xs font-semibold text-ink">
+            <label htmlFor={qualitySliderId} className="text-xs font-semibold text-ink">
               Kualitas gambar
             </label>
             <span className="font-mono text-xs font-semibold tabular-nums text-accent">
@@ -89,7 +96,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             </span>
           </div>
           <input
-            id="quality-slider"
+            id={qualitySliderId}
             type="range"
             min={10}
             max={100}
@@ -107,14 +114,14 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           </div>
           {settings.targetSizeKB !== null && (
             <p className="mt-2 text-[11px] text-muted">
-              Target ukuran aktif: kualitas disesuaikan otomatis agar mendekati{' '}
+              Target ukuran aktif: kualitas dan skala disesuaikan otomatis agar tidak melebihi{' '}
               <span className="font-mono font-medium text-ink">{settings.targetSizeKB} KB</span>.
             </p>
           )}
         </div>
 
         {/* Lebar maksimal */}
-        <div className="py-4">
+        <div className="bg-surface p-4 sm:p-5">
           <div className="mb-2.5 flex items-center justify-between">
             <p className="text-xs font-semibold text-ink">Lebar maksimal</p>
             <span className="font-mono text-[11px] text-muted">
@@ -130,7 +137,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
         </div>
 
         {/* Format hasil */}
-        <div className="py-4">
+        <div className="bg-surface p-4 sm:p-5">
           <p className="mb-2.5 text-xs font-semibold text-ink">Format keluaran</p>
           <Segmented
             ariaLabel="Format hasil kompresi"
@@ -139,7 +146,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             onChange={(format) => onUpdate({ format })}
           />
           {hasPngInSameFormat && (
-            <div className="mt-3 flex items-start justify-between gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-lg bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
               <div className="flex items-start gap-2">
                 <svg
                   className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning"
@@ -153,13 +160,13 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                   <path d="M12 8v5M12 16.5h.01" strokeLinecap="round" />
                 </svg>
                 <span className="leading-snug">
-                  File PNG umumnya sulit dikompres tanpa ubah format.
+                  File PNG sulit dikompres tanpa ubah format.
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => onUpdate({ format: 'image/webp' })}
-                className="font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-950 whitespace-nowrap shrink-0"
+                className="self-start sm:self-center font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-950 whitespace-nowrap shrink-0"
               >
                 Pakai WebP
               </button>
@@ -168,23 +175,26 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
         </div>
 
         {/* Target ukuran */}
-        <div className="py-4">
+        <div className="bg-surface p-4 sm:p-5">
           <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="target-size-input" className="text-xs font-semibold text-ink">
+            <label htmlFor={targetSizeInputId} className="text-xs font-semibold text-ink">
               Batas ukuran target
             </label>
             <span className="text-[11px] text-muted">Opsional (KB)</span>
           </div>
           <div className="relative flex items-center">
             <input
-              id="target-size-input"
+              id={targetSizeInputId}
               type="number"
+              inputMode="numeric"
+              pattern="[0-9]*"
               min={1}
               step={10}
               placeholder="Contoh: 250"
               value={targetInput}
               onChange={handleTargetChange}
-              className="w-full rounded-lg border border-border bg-canvas px-3 py-2 pr-14 font-mono text-xs text-ink placeholder:font-sans placeholder:text-muted/70 focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
+              onBlur={handleTargetBlur}
+              className="w-full rounded-lg border border-border bg-canvas px-3 py-2.5 sm:py-2 pr-16 font-mono text-base sm:text-xs text-ink placeholder:font-sans placeholder:text-sm sm:placeholder:text-xs placeholder:text-muted/70 focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
             />
             {targetInput !== '' && (
               <button
@@ -194,7 +204,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                   onUpdate({ targetSizeKB: null });
                 }}
                 aria-label="Hapus target ukuran"
-                className="absolute right-2 rounded px-1.5 py-0.5 text-[11px] font-medium text-muted hover:bg-subtle hover:text-ink"
+                className="absolute right-2 min-h-[32px] rounded px-2.5 py-1 text-xs sm:text-[11px] font-medium text-muted hover:bg-subtle hover:text-ink"
               >
                 Hapus
               </button>
@@ -206,7 +216,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
         </div>
       </div>
 
-      <div className="border-t border-border bg-canvas/60 px-5 py-3 rounded-b-2xl">
+      <div className="border-t border-border bg-canvas/60 px-4 sm:px-5 py-3">
         <p className="text-[11px] text-muted">
           Perubahan pengaturan otomatis memproses ulang antrian foto.
         </p>

@@ -39,16 +39,16 @@ export const ResultTable: React.FC<ResultTableProps> = ({
     completed.length > 0 ? formatSavedPercent(totalOriginal, totalCompressed) : '0%';
 
   return (
-    <div className="hidden overflow-x-auto rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:block">
+    <div className="animate-enter hidden overflow-x-auto rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:block">
       <table className="w-full border-collapse text-left">
         <thead>
           <tr className="border-b border-border bg-canvas/70 text-xs font-medium text-muted">
-            <th className="px-5 py-3 font-medium">File</th>
-            <th className="px-3 py-3 text-right font-medium">Sebelum</th>
-            <th className="px-3 py-3 text-right font-medium">Sesudah</th>
-            <th className="px-3 py-3 text-right font-medium">Hemat</th>
-            <th className="px-3 py-3 font-medium">Status</th>
-            <th className="px-5 py-3 text-right font-medium">
+            <th className="px-4 lg:px-5 py-3 font-medium">File</th>
+            <th className="px-2.5 lg:px-3 py-3 text-right font-medium">Sebelum</th>
+            <th className="px-2.5 lg:px-3 py-3 text-right font-medium">Sesudah</th>
+            <th className="px-2.5 lg:px-3 py-3 text-right font-medium">Hemat</th>
+            <th className="px-2.5 lg:px-3 py-3 font-medium">Status</th>
+            <th className="px-4 lg:px-5 py-3 text-right font-medium">
               <span className="sr-only">Aksi</span>
             </th>
           </tr>
@@ -71,11 +71,11 @@ export const ResultTable: React.FC<ResultTableProps> = ({
                     onSelectCompare(item.id);
                   }
                 }}
-                className={`transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                className={`transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
                   isCompleted ? 'cursor-pointer hover:bg-subtle/60' : ''
                 } ${isSelected ? 'bg-accent-soft/60' : ''}`}
               >
-                <td className="px-5 py-3">
+                <td className="px-4 lg:px-5 py-3">
                   <div className="flex items-center gap-3">
                     <img
                       src={item.compressedUrl || item.originalUrl}
@@ -83,7 +83,7 @@ export const ResultTable: React.FC<ResultTableProps> = ({
                       className="h-10 w-10 shrink-0 rounded-lg border border-border bg-subtle object-cover"
                     />
                     <div className="min-w-0">
-                      <p className="max-w-[220px] truncate text-sm font-semibold text-ink">
+                      <p className="max-w-[140px] lg:max-w-[220px] truncate text-sm font-semibold text-ink">
                         {item.name}
                       </p>
                       <p className="font-mono text-[11px] tabular-nums text-muted">
@@ -93,21 +93,21 @@ export const ResultTable: React.FC<ResultTableProps> = ({
                   </div>
                 </td>
 
-                <td className="px-3 py-3 text-right font-mono text-xs tabular-nums text-muted">
+                <td className="px-2.5 lg:px-3 py-3 text-right font-mono text-xs tabular-nums text-muted whitespace-nowrap">
                   {formatBytes(item.originalSize)}
                 </td>
 
-                <td className="px-3 py-3 text-right font-mono text-xs font-medium tabular-nums text-ink">
+                <td className="px-2.5 lg:px-3 py-3 text-right font-mono text-xs font-medium tabular-nums text-ink whitespace-nowrap">
                   {item.compressedSize !== null ? formatBytes(item.compressedSize) : '—'}
                 </td>
 
-                <td className="px-3 py-3 text-right font-mono text-xs font-semibold tabular-nums text-success">
+                <td className="px-2.5 lg:px-3 py-3 text-right font-mono text-xs font-semibold tabular-nums text-success whitespace-nowrap">
                   {item.compressedSize !== null
                     ? formatSavedPercent(item.originalSize, item.compressedSize)
                     : '—'}
                 </td>
 
-                <td className="px-3 py-3 text-xs">
+                <td className="px-2.5 lg:px-3 py-3 text-xs whitespace-nowrap">
                   {item.status === 'done' && (
                     <span className="inline-flex items-center gap-1.5 font-medium text-success whitespace-nowrap">
                       <svg
@@ -141,9 +141,9 @@ export const ResultTable: React.FC<ResultTableProps> = ({
                   )}
                   {item.status === 'processing' && (
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-subtle">
+                      <div className="h-1.5 w-14 lg:w-16 overflow-hidden rounded-full bg-subtle">
                         <div
-                          className="h-full rounded-full bg-accent transition-all duration-150"
+                          className="h-full rounded-full bg-accent transition-[width] duration-150"
                           style={{ width: `${item.progress}%` }}
                         />
                       </div>
@@ -153,7 +153,7 @@ export const ResultTable: React.FC<ResultTableProps> = ({
                     </div>
                   )}
                   {item.status === 'queued' && (
-                    <span className="font-medium text-muted">Dalam antrian</span>
+                    <span className="font-medium text-muted">Antrian</span>
                   )}
                   {item.status === 'failed' && (
                     <span className="font-medium text-danger" title={item.error}>
@@ -163,7 +163,7 @@ export const ResultTable: React.FC<ResultTableProps> = ({
                 </td>
 
                 <td
-                  className="px-5 py-3 text-right"
+                  className="px-4 lg:px-5 py-3 text-right"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="inline-flex items-center gap-1.5">
@@ -171,7 +171,7 @@ export const ResultTable: React.FC<ResultTableProps> = ({
                       <button
                         type="button"
                         onClick={() => onDownload(item)}
-                        className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-subtle whitespace-nowrap"
+                        className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-[transform,background-color] duration-150 hover:bg-subtle active:scale-[0.97] whitespace-nowrap"
                       >
                         Unduh
                       </button>
@@ -180,7 +180,7 @@ export const ResultTable: React.FC<ResultTableProps> = ({
                       <button
                         type="button"
                         onClick={() => onCancel(item.id)}
-                        className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-subtle whitespace-nowrap"
+                        className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-[transform,background-color] duration-150 hover:bg-subtle active:scale-[0.97] whitespace-nowrap"
                       >
                         Batal
                       </button>
@@ -189,7 +189,7 @@ export const ResultTable: React.FC<ResultTableProps> = ({
                       <button
                         type="button"
                         onClick={() => onRetry(item.id)}
-                        className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent-soft whitespace-nowrap"
+                        className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-accent transition-[transform,background-color] duration-150 hover:bg-accent-soft active:scale-[0.97] whitespace-nowrap"
                       >
                         Ulangi
                       </button>
