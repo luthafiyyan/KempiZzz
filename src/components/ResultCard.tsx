@@ -46,7 +46,7 @@ export const ResultCard: React.FC<ResultCardProps> = ({
         return (
           <div
             key={item.id}
-            className={`rounded-2xl border bg-surface p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-150 ${
+            className={`rounded-2xl border bg-surface p-4 transition-colors duration-150 ${
               isSelected ? 'border-accent bg-accent-soft/30' : 'border-border'
             }`}
           >

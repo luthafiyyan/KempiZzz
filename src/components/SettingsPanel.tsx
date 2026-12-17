@@ -69,7 +69,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   return (
     <aside
       aria-label="Pengaturan Kompresi"
-      className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+      className="overflow-hidden rounded-2xl border border-border bg-surface"
     >
       <div className="flex items-center justify-between border-b border-border px-4 sm:px-5 py-3.5 sm:py-4">
         <h2 className="text-sm font-semibold text-ink">Pengaturan Kompresi</h2>

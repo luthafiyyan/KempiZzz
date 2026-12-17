@@ -149,7 +149,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-ink transition-colors hover:bg-subtle active:scale-95 md:hidden"
           >
             <svg
-              className="h-4.5 w-4.5"
+              className="h-[18px] w-[18px]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"

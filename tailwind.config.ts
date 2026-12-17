@@ -9,7 +9,7 @@ export default {
         surface: '#FFFFFF',
         subtle: '#F1F5F9',
         ink: '#0F172A',
-        muted: '#64748B',
+        muted: '#475569',
         border: '#E2E8F0',
         accent: '#2563EB',
         'accent-hover': '#1D4ED8',

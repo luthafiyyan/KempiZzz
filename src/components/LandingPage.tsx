@@ -131,7 +131,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
 
         {/* Full-width 4-column specifications strip (pixel-perfect 2x2 mobile, 4x1 tablet/desktop) */}
-        <dl className="mt-7 sm:mt-10 grid grid-cols-2 sm:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <dl className="mt-7 sm:mt-10 grid grid-cols-2 sm:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-border bg-border">
           <div className="bg-surface px-4 py-3.5 sm:px-6 sm:py-4">
             <dt className="text-[11px] sm:text-xs text-muted">Unggahan ke server</dt>
             <dd className="mt-1 font-mono text-base sm:text-xl font-bold tabular-nums text-ink">
@@ -161,7 +161,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <section
         ref={specimenReveal.ref}
         aria-labelledby="specimen-heading"
-        className={`reveal-base ${specimenReveal.visible ? 'reveal-visible' : ''} rounded-2xl border border-border bg-surface p-5 sm:p-8 shadow-[0_1px_2px_rgba(15,23,42,0.04)]`}
+        className={`reveal-base ${specimenReveal.visible ? 'reveal-visible' : ''} rounded-2xl border border-border bg-surface p-5 sm:p-8`}
       >
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-8">
           <div className="group overflow-hidden rounded-xl border border-border bg-subtle">
@@ -231,13 +231,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         <div className="mt-6 sm:mt-8 grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
           {/* Marquee Card 01 */}
-          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-7 md:col-span-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-slate-300">
+          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-7 md:col-span-2 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-slate-300">
             <span className="font-mono text-xs font-semibold text-accent">01.</span>
             <h3 className="mt-2 text-lg font-semibold text-ink">
-              Antrian massal paralel dengan Web Worker
+              Antrian massal paralel langsung di browser
             </h3>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-              Jatuhkan puluhan foto sekaligus atau tempel tangkapan layar via Ctrl+V. KempiZzz mengolah hingga 3 berkas secara paralel di thread terpisah sehingga antarmuka tetap responsif tanpa jeda.
+              Jatuhkan puluhan foto sekaligus atau tempel tangkapan layar via Ctrl+V. KempiZzz mengolah hingga 3 berkas secara paralel dengan dekode kanvas sekali jalan sehingga antarmuka tetap responsif tanpa jeda.
             </p>
 
             <div className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-5 sm:grid-cols-4 text-xs">
@@ -263,7 +263,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Card 02 */}
           <div
             id="privasi"
-            className="scroll-mt-24 rounded-2xl border border-border bg-surface p-5 sm:p-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-slate-300"
+            className="scroll-mt-24 rounded-2xl border border-border bg-surface p-5 sm:p-7 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-slate-300"
           >
             <span className="font-mono text-xs font-semibold text-accent">02.</span>
             <h3 className="mt-2 text-lg font-semibold text-ink">
@@ -275,7 +275,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Card 03 */}
-          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-slate-300">
+          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-7 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-slate-300">
             <span className="font-mono text-xs font-semibold text-accent">03.</span>
             <h3 className="mt-2 text-lg font-semibold text-ink">
               Target ukuran KB &amp; konversi WebP
@@ -286,7 +286,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Marquee Card 04 */}
-          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-7 md:col-span-2 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-slate-300">
+          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-7 md:col-span-2 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-slate-300">
             <span className="font-mono text-xs font-semibold text-accent">04.</span>
             <h3 className="mt-2 text-lg font-semibold text-ink">
               Lembar kerja fokus bebas gangguan begitu foto diunggah
@@ -336,7 +336,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
 
         {/* Tablet & Desktop comparison table (>= 640px) */}
-        <div className="mt-6 hidden overflow-x-auto rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:block">
+        <div className="mt-6 hidden overflow-x-auto rounded-2xl border border-border bg-surface sm:block">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-border bg-canvas/70 text-xs font-semibold text-muted">
@@ -393,7 +393,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* 6. Conversion Strip */}
       <section
         ref={ctaReveal.ref}
-        className={`reveal-base ${ctaReveal.visible ? 'reveal-visible' : ''} rounded-2xl border border-border bg-surface p-5 sm:p-10 shadow-[0_1px_2px_rgba(15,23,42,0.04)]`}
+        className={`reveal-base ${ctaReveal.visible ? 'reveal-visible' : ''} rounded-2xl border border-border bg-surface p-5 sm:p-10`}
       >
         <div className="flex flex-col justify-between gap-5 sm:gap-6 md:flex-row md:items-center">
           <div className="max-w-xl">

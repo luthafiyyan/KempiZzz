@@ -44,7 +44,7 @@ export const CompareSlider: React.FC<CompareSliderProps> = ({ item, onDownload }
     <section
       id="compare-stage"
       aria-label="Pratinjau Perbandingan"
-      className="animate-enter scroll-mt-20 rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+      className="animate-enter scroll-mt-20 rounded-2xl border border-border bg-surface"
     >
       {/* Header bar */}
       <div className="space-y-3 border-b border-border px-4 sm:px-5 py-3.5">

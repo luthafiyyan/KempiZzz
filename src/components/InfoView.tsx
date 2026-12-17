@@ -13,7 +13,7 @@ const FEATURES = [
     index: '01',
     title: 'Proses lokal di perangkat Anda',
     description:
-      'Seluruh kompresi dijalankan langsung menggunakan Web Worker browser. Foto tidak pernah dikirim atau disimpan ke server eksternal mana pun.',
+      'Seluruh kompresi dijalankan langsung di memori browser perangkat Anda. Foto tidak pernah dikirim atau disimpan ke server eksternal mana pun.',
   },
   {
     index: '02',
@@ -148,7 +148,7 @@ export const InfoView: React.FC<InfoViewProps> = ({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-8 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-8">
             <dl className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
               <div>
                 <dt className="text-xs text-muted">Unggahan ke server</dt>

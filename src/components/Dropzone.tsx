@@ -43,7 +43,7 @@ export const Dropzone: React.FC<DropzoneProps> = ({ onFilesSelected, className =
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`rounded-2xl border bg-surface p-2.5 sm:p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors duration-150 ${
+      className={`rounded-2xl border bg-surface p-2.5 sm:p-3 transition-colors duration-150 ${
         isDragging ? 'border-accent bg-accent-soft/40' : 'border-border'
       } ${className}`}
     >

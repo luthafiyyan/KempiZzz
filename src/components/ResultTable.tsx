@@ -39,7 +39,7 @@ export const ResultTable: React.FC<ResultTableProps> = ({
     completed.length > 0 ? formatSavedPercent(totalOriginal, totalCompressed) : '0%';
 
   return (
-    <div className="animate-enter hidden overflow-x-auto rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(15,23,42,0.04)] md:block">
+    <div className="animate-enter hidden overflow-x-auto rounded-2xl border border-border bg-surface md:block">
       <table className="w-full border-collapse text-left">
         <thead>
           <tr className="border-b border-border bg-canvas/70 text-xs font-medium text-muted">

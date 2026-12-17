@@ -113,7 +113,7 @@ Banyak layanan kompresi gambar mengharuskan Anda mengunggah foto ke server pihak
 | Lapisan | Teknologi | Kegunaan |
 | :--- | :--- | :--- |
 | **UI & State** | React 18, TypeScript 5.6 | Komponen modular, hooks terisolasi, *type-safe* |
-| **Desain & Styling** | Tailwind CSS 3.4 | Tata letak studio ringan, animasi GPU compositor, responsif mobile/tablet/desktop |
+| **Desain & Styling** | Tailwind CSS 3.4 | Kontras teks WCAG AA, garis batas bersih, animasi GPU, responsif di semua layar |
 | **Pipeline Gambar** | HTML5 Canvas, `createImageBitmap`, EXIF Helper | Dekode tunggal berorientasi EXIF, pembatasan sisi terpanjang, *binary search* target KB |
 | **Bundling ZIP** | `jszip` | Pengemasan banyak gambar menjadi satu arsip `.zip` di browser |
 | **Build & Bundler** | Vite 6 | Build produksi ringkas dan pengembangan instan |
@@ -132,7 +132,7 @@ KempiZzz/
 │   ├── favicon.ico             # Favicon multi-ukuran (16–64px)
 │   ├── apple-touch-icon.png    # Ikon home screen iOS / macOS (180×180)
 │   ├── manifest.json           # Konfigurasi Web App Manifest (PWA)
-│   └── sw.js                   # Service Worker untuk dukungan offline
+│   └── sw.js                   # Service Worker PWA (precache aset inti & fallback navigasi)
 ├── src/
 │   ├── assets/images/          # Aset foto uji arsitektur untuk demo instan
 │   ├── components/
@@ -160,7 +160,7 @@ KempiZzz/
 │   │   └── outputName.ts       # Penamaan keluaran & deduplikasi nama berkas
 │   ├── App.tsx                 # Tata letak halaman awal, lembar kerja fokus, & clipboard/drag
 │   ├── index.css               # Konfigurasi Tailwind, checkerboard, animasi, & slider sentuh
-│   ├── main.tsx                # Entry point aplikasi & registrasi PWA
+│   ├── main.tsx                # Entry point aplikasi & registrasi Service Worker produksi
 │   ├── types.ts                # Definisi tipe TypeScript
 │   └── vite-env.d.ts           # Deklarasi tipe aset Vite
 ├── index.html
@@ -230,5 +230,5 @@ Kontribusi sangat terbuka! Jika Anda menemukan bug atau memiliki ide peningkatan
 ---
 
 <p align="center">
-  <sub>Dibangun dengan fokus pada kecepatan, akurasi kompresi, kejelasan desain, dan privasi pengguna sepenuhnya di browser.</sub>
+  <sub>© 2026 KempiZzzin · Developed by <a href="https://www.threads.com/@luthafiyyan_">Luthafiyyan</a> — Kompresor gambar massal di browser dengan fokus pada kecepatan, akurasi, dan privasi.</sub>
 </p>

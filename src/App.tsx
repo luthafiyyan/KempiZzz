@@ -279,7 +279,7 @@ const AppContent: React.FC = () => {
                   type="button"
                   aria-expanded={mobileSettingsOpen}
                   onClick={() => setMobileSettingsOpen((prev) => !prev)}
-                  className="flex min-h-[52px] w-full items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:bg-subtle/40"
+                  className="flex min-h-[52px] w-full items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 text-left transition-colors hover:bg-subtle/40"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold text-ink">Pengaturan Kompresi</p>

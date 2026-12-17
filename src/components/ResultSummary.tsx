@@ -26,7 +26,7 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({ items }) => {
   return (
     <section
       aria-label="Ringkasan hasil kompresi"
-      className="animate-enter overflow-hidden rounded-2xl border border-border bg-border grid grid-cols-2 md:grid-cols-3 gap-px shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+      className="animate-enter overflow-hidden rounded-2xl border border-border bg-border grid grid-cols-2 md:grid-cols-3 gap-px"
     >
       <div className="col-span-2 md:col-span-1 bg-surface p-4 sm:p-5">
         <p className="text-xs font-medium text-muted">
