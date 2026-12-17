@@ -425,31 +425,55 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* 7. Quiet Footer */}
-      <footer className="flex flex-col sm:flex-row flex-wrap items-start sm:items-center justify-between gap-3 sm:gap-4 border-t border-border pt-6 text-xs text-muted">
-        <p className="font-medium text-ink">KempiZzz — Kompresor gambar massal di browser.</p>
-        <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+      <footer className="flex flex-col items-center gap-3.5 border-t border-border pt-6 text-center text-xs text-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:text-left">
+        <div className="order-1 flex flex-wrap items-center justify-center gap-2 sm:order-2 sm:gap-5">
           <button
             type="button"
             onClick={() => onNavigate('keunggulan')}
-            className="min-h-[36px] py-1.5 hover:text-ink transition-colors"
+            className="min-h-[36px] px-1.5 py-1.5 font-medium text-ink transition-colors hover:text-accent sm:px-0 sm:font-normal sm:text-muted sm:hover:text-ink"
           >
             Keunggulan
           </button>
+          <span aria-hidden="true" className="text-border sm:hidden">
+            ·
+          </span>
           <button
             type="button"
             onClick={() => onNavigate('privasi')}
-            className="min-h-[36px] py-1.5 hover:text-ink transition-colors"
+            className="min-h-[36px] px-1.5 py-1.5 font-medium text-ink transition-colors hover:text-accent sm:px-0 sm:font-normal sm:text-muted sm:hover:text-ink"
           >
             Privasi
           </button>
+          <span aria-hidden="true" className="text-border sm:hidden">
+            ·
+          </span>
           <button
             type="button"
             onClick={() => onNavigate('faq')}
-            className="min-h-[36px] py-1.5 hover:text-ink transition-colors"
+            className="min-h-[36px] px-1.5 py-1.5 font-medium text-ink transition-colors hover:text-accent sm:px-0 sm:font-normal sm:text-muted sm:hover:text-ink"
           >
             FAQ
           </button>
         </div>
+
+        <p className="order-2 leading-relaxed text-ink sm:order-1">
+          <span className="font-medium">© 2026 KempiZzzin.</span> Developed by{' '}
+          <a
+            href="https://www.threads.com/@luthafiyyan_"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-ink underline decoration-border underline-offset-2 transition-colors hover:text-accent hover:decoration-accent"
+          >
+            Luthafiyyan
+          </a>
+          <span className="hidden text-muted sm:inline" aria-hidden="true">
+            {' '}
+            —{' '}
+          </span>
+          <span className="mt-0.5 block text-muted sm:mt-0 sm:inline">
+            Kompresor gambar massal di browser.
+          </span>
+        </p>
       </footer>
     </div>
   );

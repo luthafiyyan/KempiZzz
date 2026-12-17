@@ -47,7 +47,7 @@ Banyak layanan kompresi gambar mengharuskan Anda mengunggah foto ke server pihak
 - **Privasi Mutlak & Hapus EXIF Otomatis** — Seluruh pemrosesan berlangsung di perangkat. Metadata sensitif seperti koordinat GPS, model kamera, dan stempel waktu otomatis dibersihkan saat pengkodean kanvas.
 - **Pratinjau Perbandingan Interaktif** — Inspeksi detail sebelum-sesudah lewat mode **Geser (Split)** atau **Berdampingan (Side-by-Side)** dengan pilihan latar **Terang**, **Pola (Checkerboard)**, dan **Gelap** yang responsif di desktop, tablet, maupun ponsel.
 - **Smart Optimal Detection** — Jika foto berformat dan berdimensi sama ternyata sudah lebih kecil dari hasil kompresi ulang (atau sudah memenuhi target KB), berkas asli dipertahankan; namun perubahan dimensi maupun konversi format tetap diterapkan sesuai permintaan.
-- **Ekspor Satuan & Arsip ZIP** — Unduh satu per satu dengan penamaan otomatis (`nama-kempi.ext`) atau kemas seluruh antrian menjadi satu berkas `kempizzz-hasil.zip` dengan deduplikasi nama otomatis.
+- **Ekspor Satuan & Arsip ZIP** — Unduh satu per satu dengan penamaan otomatis (`nama_KempiZzzin.ext`) atau kemas seluruh antrian menjadi satu berkas `kempizzz-hasil.zip` dengan deduplikasi nama otomatis.
 
 ---
 

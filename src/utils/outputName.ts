@@ -18,7 +18,7 @@ export function getOutputName(originalName: string, outputMimeType: string): str
   const dotIndex = originalName.lastIndexOf('.');
   const baseName = dotIndex !== -1 ? originalName.slice(0, dotIndex) : originalName;
   const ext = getExtensionFromMime(outputMimeType, originalName);
-  return `${baseName}-kempi.${ext}`;
+  return `${baseName}_KempiZzzin.${ext}`;
 }
 
 export function dedupeFilename(filename: string, usedNames: Set<string>): string {
