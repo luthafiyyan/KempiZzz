@@ -92,7 +92,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               Kualitas gambar
             </label>
             <span className="font-mono text-xs font-semibold tabular-nums text-accent">
-              {settings.quality}%
+              {settings.targetSizeKB !== null ? 'Otomatis' : `${settings.quality}%`}
             </span>
           </div>
           <input
@@ -101,9 +101,12 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             min={10}
             max={100}
             step={1}
+            disabled={settings.targetSizeKB !== null}
             value={settings.quality}
             onChange={(e) => onUpdate({ quality: Number(e.target.value) })}
-            className="studio-slider"
+            className={`studio-slider ${
+              settings.targetSizeKB !== null ? 'cursor-not-allowed opacity-45' : ''
+            }`}
             style={{
               background: `linear-gradient(to right, #2563EB 0%, #2563EB ${qualityPercent}%, #E2E8F0 ${qualityPercent}%, #E2E8F0 100%)`,
             }}
@@ -114,22 +117,22 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           </div>
           {settings.targetSizeKB !== null && (
             <p className="mt-2 text-[11px] text-muted">
-              Target ukuran aktif: kualitas dan skala disesuaikan otomatis agar tidak melebihi{' '}
+              Mode target aktif: kualitas dioptimalkan otomatis agar tidak melebihi{' '}
               <span className="font-mono font-medium text-ink">{settings.targetSizeKB} KB</span>.
             </p>
           )}
         </div>
 
-        {/* Lebar maksimal */}
+        {/* Sisi terpanjang maksimal */}
         <div className="bg-surface p-4 sm:p-5">
           <div className="mb-2.5 flex items-center justify-between">
-            <p className="text-xs font-semibold text-ink">Lebar maksimal</p>
+            <p className="text-xs font-semibold text-ink">Sisi terpanjang</p>
             <span className="font-mono text-[11px] text-muted">
-              {settings.maxWidth === 'original' ? 'Asli' : `${settings.maxWidth} px`}
+              {settings.maxWidth === 'original' ? 'Asli' : `Maks. ${settings.maxWidth} px`}
             </span>
           </div>
           <Segmented
-            ariaLabel="Lebar maksimal sisi terpanjang"
+            ariaLabel="Batas sisi terpanjang gambar"
             options={MAX_WIDTH_OPTIONS}
             value={settings.maxWidth}
             onChange={(maxWidth) => onUpdate({ maxWidth })}

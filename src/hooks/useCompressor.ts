@@ -6,9 +6,8 @@ import React, {
   useReducer,
   useRef,
 } from 'react';
-import imageCompression from 'browser-image-compression';
 import type { CompressionSettings, Dimensions, PhotoItem } from '../types';
-import { compressToTargetSize } from '../utils/compressToTarget';
+import { compressImage } from '../utils/compressImage';
 import { validateFiles } from '../utils/fileChecks';
 import { useObjectUrls } from './useObjectUrls';
 import { useSettings } from './useSettings';
@@ -260,7 +259,7 @@ export const CompressorProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const { createUrl, revokeUrl, revokeAll } = useObjectUrls();
 
   const controllersRef = useRef<Map<string, AbortController>>(new Map());
-  const activeCountRef = useRef<number>(0);
+  const activeControllersRef = useRef<Set<AbortController>>(new Set());
   const generationRef = useRef<number>(0);
   const settingsRef = useRef<CompressionSettings>(settings);
   const itemsRef = useRef<PhotoItem[]>(state.items);
@@ -273,7 +272,7 @@ export const CompressorProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     async (item: PhotoItem, taskGeneration: number) => {
       const controller = new AbortController();
       controllersRef.current.set(item.id, controller);
-      activeCountRef.current += 1;
+      activeControllersRef.current.add(controller);
 
       dispatch({ type: 'START_PROCESSING', id: item.id });
 
@@ -293,55 +292,44 @@ export const CompressorProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         }
       };
 
-      const compressionOptions = {
-        useWebWorker: true,
-        initialQuality: currentSettings.quality / 100,
-        maxWidthOrHeight:
-          currentSettings.maxWidth === 'original' ? undefined : currentSettings.maxWidth,
-        maxSizeMB: Number.POSITIVE_INFINITY,
-        fileType: targetMime,
-        signal: controller.signal,
-        preserveExif: false,
-        onProgress: commonOnProgress,
-      };
-
       try {
-        let compressedFile: Blob;
-        if (hasTargetSize) {
-          const targetBytes = Math.max(512, currentSettings.targetSizeKB! * 1024 - 512);
-          compressedFile = await compressToTargetSize(item.file, {
-            targetBytes,
-            targetMime,
-            maxWidthOrHeight:
-              currentSettings.maxWidth === 'original' ? undefined : currentSettings.maxWidth,
-            initialQuality: currentSettings.quality / 100,
-            signal: controller.signal,
-            onProgress: commonOnProgress,
-          });
-        } else {
-          try {
-            compressedFile = await imageCompression(item.file, compressionOptions);
-          } catch (workerErr) {
-            if (controller.signal.aborted || generationRef.current !== taskGeneration) {
-              throw workerErr;
-            }
-            compressedFile = await imageCompression(item.file, {
-              ...compressionOptions,
-              useWebWorker: false,
-            });
-          }
-        }
+        const result = await compressImage(item.file, {
+          targetMime,
+          quality: currentSettings.quality,
+          maxWidthOrHeight:
+            currentSettings.maxWidth === 'original' ? undefined : currentSettings.maxWidth,
+          targetBytes: hasTargetSize
+            ? Math.max(512, currentSettings.targetSizeKB! * 1024 - 512)
+            : undefined,
+          signal: controller.signal,
+          onProgress: commonOnProgress,
+        });
 
         if (generationRef.current !== taskGeneration || controller.signal.aborted) {
           return;
         }
 
+        if (
+          !item.originalDimensions ||
+          item.originalDimensions.width !== result.originalDimensions.width ||
+          item.originalDimensions.height !== result.originalDimensions.height
+        ) {
+          dispatch({
+            type: 'SET_ORIGINAL_DIMENSIONS',
+            id: item.id,
+            dimensions: result.originalDimensions,
+          });
+        }
+
         const exceedsTarget =
           hasTargetSize && item.originalSize > currentSettings.targetSizeKB! * 1024;
+        const sameFormat = result.mimeType === item.mimeType;
         const isOptimal =
-          !exceedsTarget &&
-          targetMime === item.mimeType &&
-          compressedFile.size >= item.originalSize * 0.95;
+          result.alreadyMeetsAll ||
+          (!exceedsTarget &&
+            sameFormat &&
+            !result.didResize &&
+            result.blob.size >= item.originalSize);
 
         if (isOptimal) {
           const optimalUrl = createUrl(item.file);
@@ -352,25 +340,20 @@ export const CompressorProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             compressedBlob: item.file,
             compressedSize: item.originalSize,
             compressedUrl: optimalUrl,
-            compressedDimensions: item.originalDimensions,
+            compressedDimensions: result.originalDimensions,
             compressedMimeType: item.mimeType,
           });
         } else {
-          const compressedUrl = createUrl(compressedFile);
-          const compressedDimensions = await readImageDimensions(compressedFile);
-          if (generationRef.current !== taskGeneration || controller.signal.aborted) {
-            revokeUrl(compressedUrl);
-            return;
-          }
+          const compressedUrl = createUrl(result.blob);
           dispatch({
             type: 'COMPLETE_ITEM',
             id: item.id,
             status: 'done',
-            compressedBlob: compressedFile,
-            compressedSize: compressedFile.size,
+            compressedBlob: result.blob,
+            compressedSize: result.blob.size,
             compressedUrl,
-            compressedDimensions,
-            compressedMimeType: compressedFile.type || targetMime,
+            compressedDimensions: result.compressedDimensions,
+            compressedMimeType: result.mimeType,
           });
         }
       } catch (err) {
@@ -385,17 +368,19 @@ export const CompressorProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           err instanceof Error && err.message ? err.message : 'Gagal memproses foto';
         dispatch({ type: 'FAIL_ITEM', id: item.id, error: message });
       } finally {
-        controllersRef.current.delete(item.id);
-        activeCountRef.current = Math.max(0, activeCountRef.current - 1);
+        if (controllersRef.current.get(item.id) === controller) {
+          controllersRef.current.delete(item.id);
+        }
+        activeControllersRef.current.delete(controller);
         dispatch({ type: 'QUEUE_TICK' });
       }
     },
-    [createUrl, revokeUrl]
+    [createUrl]
   );
 
   // Schedule queued items up to MAX_CONCURRENCY
   useEffect(() => {
-    const availableSlots = MAX_CONCURRENCY - activeCountRef.current;
+    const availableSlots = MAX_CONCURRENCY - activeControllersRef.current.size;
     if (availableSlots <= 0) return;
 
     const queued = state.items.filter(
@@ -427,7 +412,6 @@ export const CompressorProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
       controllersRef.current.forEach((ctrl) => ctrl.abort());
       controllersRef.current.clear();
-      activeCountRef.current = 0;
 
       for (const item of itemsRef.current) {
         if (item.compressedUrl) {
@@ -523,7 +507,6 @@ export const CompressorProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     generationRef.current += 1;
     controllersRef.current.forEach((ctrl) => ctrl.abort());
     controllersRef.current.clear();
-    activeCountRef.current = 0;
     revokeAll();
     dispatch({ type: 'CLEAR_ALL' });
   }, [revokeAll]);

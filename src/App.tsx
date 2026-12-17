@@ -50,14 +50,15 @@ const AppContent: React.FC = () => {
     null;
 
   const settingsSummary = [
-    `Kualitas ${settings.quality}%`,
-    settings.maxWidth === 'original' ? 'Lebar asli' : `Maks. ${settings.maxWidth}px`,
+    settings.targetSizeKB !== null
+      ? `Target ≤ ${settings.targetSizeKB} KB`
+      : `Kualitas ${settings.quality}%`,
+    settings.maxWidth === 'original' ? 'Dimensi asli' : `Maks. ${settings.maxWidth}px`,
     settings.format === 'same'
       ? 'Format asli'
       : settings.format === 'image/webp'
         ? 'WebP'
         : 'JPEG',
-    ...(settings.targetSizeKB !== null ? [`Target ${settings.targetSizeKB} KB`] : []),
   ].join(' · ');
 
   const handleAddFiles = useCallback(

@@ -7,8 +7,8 @@
 <h1 align="center">KempiZzz</h1>
 
 <p align="center">
-  <strong>Kompresor gambar massal 100% cepat, ringan, dan privat langsung di browser.</strong><br />
-  Perkecil ukuran JPG, PNG, dan WebP tanpa mengunggah file ke server dan tanpa menurunkan ketajaman visual.
+  <strong>Kompresor gambar massal 100% cepat, presisi, dan privat langsung di browser.</strong><br />
+  Perkecil ukuran JPG, PNG, dan WebP tanpa mengunggah satu byte pun ke server, lengkap dengan kontrol kualitas, batas sisi terpanjang, dan target ukuran KB.
 </p>
 
 <p align="center">
@@ -22,6 +22,7 @@
   <a href="#fitur-unggulan">Fitur</a> •
   <a href="#perbandingan">Perbandingan</a> •
   <a href="#cara-kerja--arsitektur">Arsitektur</a> •
+  <a href="#struktur-proyek">Struktur</a> •
   <a href="#menjalankan-secara-lokal">Instalasi</a> •
   <a href="#identitas-visual--aset-merek">Identitas Visual</a>
 </p>
@@ -30,21 +31,23 @@
 
 ## Ringkasan
 
-Banyak layanan kompresi gambar populer mengharuskan Anda mengunggah foto ke server pihak ketiga, membatasi jumlah berkas per hari, atau memaksa antrean berbayar. **KempiZzz** memindahkan seluruh proses kompresi langsung ke perangkat Anda menggunakan **Web Workers**—artinya **0 byte dikirim ke server**, aman untuk dokumen sensitif, dan tetap berjalan cepat bahkan saat offline.
+Banyak layanan kompresi gambar mengharuskan Anda mengunggah foto ke server pihak ketiga, membatasi antrian harian, atau diam-diam menurunkan kualitas dan dimensi foto tanpa kendali penuh. **KempiZzz** memindahkan seluruh pipeline dekode, orientasi EXIF, penskalaan, hingga pengkodean ulang langsung ke memori browser Anda—artinya **0 byte dikirim ke server**, aman untuk dokumen sensitif, dan tetap berjalan normal bahkan saat offline.
 
 > [!TIP]
-> Cukup tekan **`Ctrl + V`** (atau **`Cmd + V`** di macOS) di mana saja pada halaman KempiZzz untuk langsung menempelkan tangkapan layar (*screenshot*) dari clipboard dan mengompresnya seketika.
+> Tekan **`Ctrl + V`** (atau **`Cmd + V`** di macOS) di mana saja pada halaman KempiZzz untuk menempel tangkapan layar (*screenshot*) langsung dari clipboard dan masuk ke lembar kerja kompresi seketika.
 
 ---
 
 ## Fitur Unggulan
 
-- **Kompresi Massal Paralel** — Jatuhkan puluhan gambar sekaligus dan proses hingga **3 file secara bersamaan** lewat Web Worker tanpa membuat tab browser lemot.
-- **Privasi Mutlak & Hapus EXIF Otomatis** — Seluruh pemrosesan berlangsung di memori lokal. Metadata sensitif seperti koordinat GPS, model kamera, dan stempel waktu otomatis dibersihkan.
-- **Pratinjau Perbandingan Interaktif** — Inspeksi detail sebelum dan sesudah kompresi lewat mode **Geser (Split)** atau **Berdampingan (Side-by-Side)**, dilengkapi pilihan latar **Terang**, **Pola Transparan (Checkerboard)**, dan **Gelap**.
-- **Kontrol Kompresi Presisi** — Atur kualitas (`10%–100%`), batas sisi terpanjang (`Asli`, `3840px`, `1920px`, `1280px`, `800px`), konversi format (`Sama`, `JPEG`, `WebP`), hingga target ukuran file maksimal (`KB`).
-- **Smart Optimal Detection** — Jika hasil kompresi tidak lebih hemat dibandingkan file asli, KempiZzz otomatis mempertahankan file asli agar kualitas visual tidak terbuang sia-sia.
-- **Ekspor Satuan & Arsip ZIP** — Unduh satu per satu dengan penamaan otomatis (`nama-kempi.ext`) atau kemas seluruh antrian menjadi satu berkas `.zip` dengan deduplikasi nama otomatis.
+- **Alur Kerja Fokus Tanpa Gangguan** — Halaman depan menampilkan ringkasan dan zona unggah. Begitu foto dipilih, tampilan otomatis beralih ke **lembar kerja fokus** (ringkasan hemat, pratinjau pembanding, daftar hasil, dan panel pengaturan), sementara halaman *Keunggulan*, *Privasi*, dan *FAQ* diakses rapi lewat bilah navigasi.
+- **Mesin Kompresi Deterministik (Single-Pass)** — Mengolah gambar langsung dari sumber asli berorientasi EXIF tanpa kompresi ganda, sehingga slider **Kualitas gambar (`10%–100%`)** dan batas **Sisi terpanjang** (`Asli`, `3840px`, `1920px`, `1280px`, `800px`) menghasilkan ukuran dan resolusi sesuai pengaturan.
+- **Mode Batas Ukuran Target (`KB`) Otomatis** — Cukup isi target KB (misalnya `231 KB`), KempiZzz otomatis mencari kombinasi kualitas tertinggi (via *binary search*) dan penyesuaian skala dimensi bila diperlukan agar hasil akhir selalu `<= target KB` tanpa kehilangan ketajaman berlebih.
+- **Konversi Format & Proteksi Transparansi** — Mendukung keluaran `Sama`, `JPEG`, dan `WebP`. Saat mengonversi PNG/WebP transparan ke `JPEG`, latar belakang otomatis diisi putih (`#FFFFFF`) agar tidak berubah menjadi hitam.
+- **Privasi Mutlak & Hapus EXIF Otomatis** — Seluruh pemrosesan berlangsung di perangkat. Metadata sensitif seperti koordinat GPS, model kamera, dan stempel waktu otomatis dibersihkan saat pengkodean kanvas.
+- **Pratinjau Perbandingan Interaktif** — Inspeksi detail sebelum-sesudah lewat mode **Geser (Split)** atau **Berdampingan (Side-by-Side)** dengan pilihan latar **Terang**, **Pola (Checkerboard)**, dan **Gelap** yang responsif di desktop, tablet, maupun ponsel.
+- **Smart Optimal Detection** — Jika foto berformat dan berdimensi sama ternyata sudah lebih kecil dari hasil kompresi ulang (atau sudah memenuhi target KB), berkas asli dipertahankan; namun perubahan dimensi maupun konversi format tetap diterapkan sesuai permintaan.
+- **Ekspor Satuan & Arsip ZIP** — Unduh satu per satu dengan penamaan otomatis (`nama-kempi.ext`) atau kemas seluruh antrian menjadi satu berkas `kempizzz-hasil.zip` dengan deduplikasi nama otomatis.
 
 ---
 
@@ -52,38 +55,46 @@ Banyak layanan kompresi gambar populer mengharuskan Anda mengunggah foto ke serv
 
 | Kemampuan | KempiZzz | Kompresor Cloud Umum |
 | :--- | :--- | :--- |
-| **Privasi File** | **100% lokal di browser (0 upload)** | File diunggah ke server eksternal |
-| **Penghapusan EXIF / GPS** | **Otomatis sejak awal** | Bergantung kebijakan server |
-| **Batas Jumlah Antrian** | **Tanpa batas** | Umumnya dibatasi per sesi / hari |
+| **Privasi Berkas** | **100% lokal di browser (0 upload)** | Berkas dikirim ke server eksternal |
+| **Penghapusan EXIF / GPS** | **Otomatis saat pengkodean** | Bergantung kebijakan server |
+| **Kontrol Kualitas & Target KB** | **Presisi (*binary search* + skala otomatis)** | Sering dikompres sepihak tanpa target pasti |
 | **Inspeksi Visual** | **Split slider + Side-by-side + 3 latar** | Umumnya tidak tersedia / terbatas |
-| **Dukungan Offline (PWA)** | **Ya** (Service Worker & Manifest) | Tidak (butuh koneksi internet) |
-| **Biaya & Akun** | **Gratis, tanpa login** | Freemium / butuh langganan |
+| **Responsif Mobile & Tablet** | **Kartu seluler, pengaturan lipat, slider sentuh** | Banyak kontrol desktop yang sempit di ponsel |
+| **Dukungan Offline (PWA)** | **Ya** (Service Worker & Web Manifest) | Tidak (wajib koneksi internet penuh) |
+| **Biaya & Akun** | **Gratis, tanpa login** | Freemium / batas harian |
 
 ---
 
 ## Cara Kerja & Arsitektur
 
 ```text
-  [Drop / Picker / Ctrl+V]
-             │
-             ▼
-  ┌─────────────────────────┐
-  │  Validasi Berkas Lokal  │  ──► Format: JPG, PNG, WebP · Maks. 30 MB/foto
-  └──────────┬──────────────┘
-             │
-             ▼
-  ┌─────────────────────────┐
-  │  Antrian Paralel (×3)   │  ──► Diproses di Web Worker (non-blocking UI)
-  │  EXIF Strip + Encode    │      Dukungan Batal (AbortController) & Ulangi
-  └──────────┬──────────────┘
-             │
-             ▼
-  ┌─────────────────────────┐
-  │   Smart Optimal Check   │  ──► Simpan hasil lebih kecil atau pertahankan asli
-  └──────────┬──────────────┘
-             │
-             ├──► [Pratinjau Split / Side-by-Side]
-             └──► [Unduh Satuan / Kemas Arsip ZIP]
+  [Drop / Picker / Ctrl+V / Foto Contoh]
+                   │
+                   ▼
+  ┌───────────────────────────────────┐
+  │  Validasi Berkas & Tipe MIME      │  ──► JPG, PNG, WebP · Maks. 30 MB/foto
+  └────────────────┬──────────────────┘
+                   │
+                   ▼
+  ┌───────────────────────────────────┐
+  │  Antrian Paralel Terkendali (×3)  │  ──► AbortController per tugas & debounce 300ms
+  │  Decode EXIF + Sisi Terpanjang    │      Isi latar #FFFFFF saat konversi ke JPEG
+  └────────────────┬──────────────────┘
+                   │
+         ┌─────────┴─────────┐
+         ▼                   ▼
+  [Mode Kualitas]     [Mode Target KB]
+  Canvas toBlob       Binary search kualitas
+  sesuai slider       (0.08–0.95) + skala aman
+         └─────────┬─────────┘
+                   │
+                   ▼
+  ┌───────────────────────────────────┐
+  │  Optimal & Dimension Guard        │  ──► Hormati resize/konversi format & target KB
+  └────────────────┬──────────────────┘
+                   │
+                   ├──► [Pratinjau Split / Berdampingan]
+                   └──► [Unduh Satuan / Kemas Arsip ZIP]
 ```
 
 ### Pintasan & Tips Penggunaan
@@ -91,9 +102,9 @@ Banyak layanan kompresi gambar populer mengharuskan Anda mengunggah foto ke serv
 | Aksi / Kondisi | Cara Cepat |
 | :--- | :--- |
 | **Tempel screenshot langsung** | Tekan `Ctrl + V` / `Cmd + V` di mana saja pada halaman |
-| **Geser pembanding presisi** | Klik & seret langsung pada gambar atau tekan tombol panah `←` / `→` |
-| **Kompresi file PNG lebih maksimal** | Klik saran **"Pakai WebP"** pada panel pengaturan (hemat 25%–70% lebih besar) |
-| **Batasi ukuran file spesifik** | Isi kolom **Batas ukuran target (KB)** untuk menyesuaikan kualitas otomatis |
+| **Geser pembanding presisi** | Seret langsung di area gambar, gunakan slider bawah, atau tekan `←` / `→` |
+| **Kompresi file PNG lebih maksimal** | Klik saran **"Pakai WebP"** di panel pengaturan untuk memangkas ukuran jauh lebih besar |
+| **Penuhi batas ukuran formulir** | Isi kolom **Batas ukuran target (KB)** agar kualitas dioptimalkan otomatis di bawah batas tersebut |
 
 ---
 
@@ -101,11 +112,11 @@ Banyak layanan kompresi gambar populer mengharuskan Anda mengunggah foto ke serv
 
 | Lapisan | Teknologi | Kegunaan |
 | :--- | :--- | :--- |
-| **UI & State** | React 18, TypeScript 5.6 | Komponen modular, hooks terisolasi, type-safe |
-| **Desain & Styling** | Tailwind CSS 3.4 | Tata letak studio ringan & responsif |
-| **Kompresi Gambar** | `browser-image-compression` | Resizing, re-encoding, dan penghapusan EXIF via Web Worker |
-| **Bundling ZIP** | `jszip` | Pengemasan banyak gambar menjadi `.zip` di sisi klien |
-| **Build & Bundler** | Vite 6 | HMR instan dan output produksi yang ringkas |
+| **UI & State** | React 18, TypeScript 5.6 | Komponen modular, hooks terisolasi, *type-safe* |
+| **Desain & Styling** | Tailwind CSS 3.4 | Tata letak studio ringan, animasi GPU compositor, responsif mobile/tablet/desktop |
+| **Pipeline Gambar** | HTML5 Canvas, `createImageBitmap`, EXIF Helper | Dekode tunggal berorientasi EXIF, pembatasan sisi terpanjang, *binary search* target KB |
+| **Bundling ZIP** | `jszip` | Pengemasan banyak gambar menjadi satu arsip `.zip` di browser |
+| **Build & Bundler** | Vite 6 | Build produksi ringkas dan pengembangan instan |
 
 ---
 
@@ -123,31 +134,37 @@ KempiZzz/
 │   ├── manifest.json           # Konfigurasi Web App Manifest (PWA)
 │   └── sw.js                   # Service Worker untuk dukungan offline
 ├── src/
+│   ├── assets/images/          # Aset foto uji arsitektur untuk demo instan
 │   ├── components/
 │   │   ├── ActionBar.tsx       # Tombol unduh ZIP, tambah foto, dan bersihkan antrian
-│   │   ├── CompareSlider.tsx   # Pembanding interaktif Split & Side-by-Side
-│   │   ├── Dropzone.tsx        # Zona tarik-lepas dan pemicu unggah
-│   │   ├── Header.tsx          # Bilah navigasi studio dan logo
-│   │   ├── InfoSections.tsx    # Bagian keunggulan, privasi, dan FAQ
-│   │   ├── ResultCard.tsx      # Tampilan kartu responsif untuk mobile
-│   │   ├── ResultSummary.tsx   # Ringkasan total penghematan ukuran
-│   │   ├── ResultTable.tsx     # Tabel detail berkas untuk desktop
-│   │   ├── Segmented.tsx       # Kontrol opsi segmen (resolusi & format)
-│   │   └── SettingsPanel.tsx   # Panel pengaturan kualitas, dimensi, format, & target KB
+│   │   ├── CompareSlider.tsx   # Pembanding interaktif Split & Berdampingan
+│   │   ├── Dropzone.tsx        # Zona tarik-lepas desktop & pemilih sentuh mobile
+│   │   ├── Header.tsx          # Bilah navigasi studio, menu mobile, & logo
+│   │   ├── InfoView.tsx        # Tampilan terpisah untuk Keunggulan, Privasi, dan FAQ
+│   │   ├── LandingPage.tsx     # Halaman utama editorial, tabel banding, & uji foto contoh
+│   │   ├── ResultCard.tsx      # Kartu hasil responsif dengan kontrol aksi untuk mobile
+│   │   ├── ResultSummary.tsx   # Ringkasan total penghematan ukuran & rasio kompresi
+│   │   ├── ResultTable.tsx     # Tabel hasil detail untuk tablet & desktop
+│   │   ├── Segmented.tsx       # Kontrol opsi segmen (sisi terpanjang & format)
+│   │   └── SettingsPanel.tsx   # Panel kualitas, sisi terpanjang, format, & target KB
 │   ├── hooks/
-│   │   ├── useCompressor.ts    # Orkestrasi antrian, Web Worker, pembatalan, & ulangi
-│   │   ├── useObjectUrls.ts    # Pembersihan otomatis Object URL (anti memory leak)
+│   │   ├── useCompressor.ts    # Orkestrasi antrian paralel, pembatalan, ulangi, & state
+│   │   ├── useObjectUrls.ts    # Pencabutan otomatis Object URL (anti memory leak)
+│   │   ├── useReveal.ts        # Observer animasi scroll-reveal ringan berbasis viewport
 │   │   └── useSettings.ts      # Penyimpanan preferensi pengaturan ke localStorage
 │   ├── utils/
-│   │   ├── buildZip.ts         # Generator arsip ZIP di browser
-│   │   ├── fileChecks.ts       # Validasi MIME/ekstensi & batas 30 MB
+│   │   ├── buildZip.ts         # Generator arsip ZIP di sisi klien
+│   │   ├── compressImage.ts    # Mesin kompresi kanvas deterministik & binary search target KB
+│   │   ├── fileChecks.ts       # Validasi MIME/ekstensi & batas 30 MB per berkas
 │   │   ├── formatBytes.ts      # Pemformatan ukuran byte & persentase hemat
 │   │   └── outputName.ts       # Penamaan keluaran & deduplikasi nama berkas
-│   ├── App.tsx                 # Tata letak utama studio & listener clipboard/drag
-│   ├── index.css               # Konfigurasi Tailwind, checkerboard, & slider
-│   ├── main.tsx                # Entry point aplikasi
-│   └── types.ts                # Definisi tipe data TypeScript
+│   ├── App.tsx                 # Tata letak halaman awal, lembar kerja fokus, & clipboard/drag
+│   ├── index.css               # Konfigurasi Tailwind, checkerboard, animasi, & slider sentuh
+│   ├── main.tsx                # Entry point aplikasi & registrasi PWA
+│   ├── types.ts                # Definisi tipe TypeScript
+│   └── vite-env.d.ts           # Deklarasi tipe aset Vite
 ├── index.html
+├── metadata.json
 ├── tailwind.config.ts
 └── package.json
 ```
@@ -213,5 +230,5 @@ Kontribusi sangat terbuka! Jika Anda menemukan bug atau memiliki ide peningkatan
 ---
 
 <p align="center">
-  <sub>Dibangun dengan fokus pada kecepatan, kejelasan desain, dan privasi pengguna sepenuhnya di browser.</sub>
+  <sub>Dibangun dengan fokus pada kecepatan, akurasi kompresi, kejelasan desain, dan privasi pengguna sepenuhnya di browser.</sub>
 </p>
